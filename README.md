@@ -295,7 +295,61 @@ equals the hourly rate. The cheapest plan that can run headless Chromium
 bandwidth overage and backups are modelled separately in `cost.py` because
 destroying an instance does not make every associated charge disappear.
 
-### 8.5 The World view
+### 8.5 The zone base case
+
+Choosing "the nearest region" per country gives 180 different probe choices,
+which makes a base case impossible to state. Every country is instead assigned
+to one of **eight geographic zones**, and each zone has **one default probe**.
+
+Zone membership is a geographic fact. The default probe is a choice: among
+regions *inside the zone*, the one that puts the most zone members within the
+6,000 km cap, then the lowest mean distance. A probe outside the zone is
+rejected even when it is closer, because the zone is the unit of analysis.
+
+| Zone | Default probe | Countries | Domestic | Measurable | Unmeasurable |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| North America | `yto` Toronto | 6 | 3 | 6 | 0 |
+| Latin America | `scl` Santiago | 49 | 2 | 46 | 3 |
+| Western Europe | `cdg` Paris | 31 | 7 | 31 | 0 |
+| Eastern Europe & Central Asia | `waw` Warsaw | 29 | 1 | 29 | 0 |
+| Middle East | `tlv` Tel Aviv | 15 | 1 | 15 | 0 |
+| Africa | `jnb` Johannesburg | 60 | 1 | 50 | 10 |
+| South Asia | `del` Delhi NCR | 8 | 1 | 8 | 0 |
+| East Asia & Pacific | `itm` Osaka | 48 | 4 | 31 | 17 |
+
+Three zones cannot be covered by one probe: Africa has one region for 60
+countries, East Asia & Pacific spans 11,939 km, and Latin America has two
+regions and neither covers the Caribbean. Those countries are marked
+`unmeasurable` rather than measured badly.
+
+```bash
+python scripts/build_zone_data.py        # dashboard/static/zones.js
+python scripts/verify_zone_defaults.py   # proves each default is the best in-zone choice
+```
+
+The verifier also fails if a region in the catalogue has no coordinate, which is
+how Tel Aviv was once silently excluded and left the Middle East with no in-zone
+probe at all.
+
+### 8.6 Domains and URLs are different populations
+
+A domain is not a URL. Of 573 reachable domains, **240 resolve to a different
+host** — `abs.gov.au` to `www.abs.gov.au`, `aap.gov.md` to `inamp.gov.md`. The
+573 domains therefore correspond to **564 distinct URLs**.
+
+Both counts are reported, because they answer different questions: a domain
+count measures the estate, a URL count measures the destination. A reachability
+rate computed on one is not a rate on the other.
+
+```bash
+python scripts/build_registry_data.py    # dashboard/static/registry.js
+```
+
+The registry view shows every domain with its resolved URL as a clickable link
+that opens in a new page, plus a country filter, a zone filter, and a
+redirected-host filter.
+
+### 8.7 The World view
 
 The World tab is the primary geographic view: a 249-country map coloured by
 vantage class, a country dossier, and a full country ranking. India is one row
@@ -308,7 +362,7 @@ country is keyboard accessible. Countries the 110m topology does not draw
 (Singapore, Hong Kong, Macau, Bahrain, Mauritius and 27 other small states) get a
 centroid marker, so a measured country is never invisible.
 
-### 8.6 Region selection
+### 8.8 Region selection
 
 The measurement region is chosen per country, and the choice is recorded so it
 can be audited.
@@ -324,7 +378,7 @@ can be audited.
 populated from real measurement outcomes, so the ranking improves as the
 observatory runs.
 
-### 8.7 Verified end-to-end
+### 8.9 Verified end-to-end
 
 `scripts/prove_ephemeral.py` provisions one real instance, waits for it to
 become active, marks the job running, verifies the results, and destroys the
@@ -346,7 +400,7 @@ with backoff instead of treating the lock as a permanent failure, because a
 failed destroy leaves a billable instance running.
 
 
-### 8.8 Restart safety and reconciliation
+### 8.10 Restart safety and reconciliation
 
 A process that dies mid-run leaves the ledger disagreeing with reality: a job
 claiming an instance exists when it was deleted by hand, or an instance billing
@@ -369,7 +423,7 @@ VULTR_API_KEY=... python scripts/reconcile_infra.py             # act
 Run it after any crash, or on a schedule. Five tests cover it, including that a
 foreign instance is never touched.
 
-### 8.9 Remote measurement
+### 8.11 Remote measurement
 
 `scripts/run_remote_measurement.py` closes the last gap: it provisions an
 instance, injects a throwaway SSH keypair through cloud-init, uploads the same
@@ -408,7 +462,7 @@ the one the global run uses, which is what makes a measurement on an ephemeral
 probe comparable to one on the permanent node.
 
 
-### 8.10 Cross-country measurements
+### 8.12 Cross-country measurements
 
 `scripts/run_global_batch.py` provisions one probe per country, measures a small
 comparable sample of national portals, and appends the results to
@@ -452,7 +506,7 @@ comparability check, not a census. The released dataset is the larger sample:
 2,011 domains, 82 countries, 573 reachable.
 
 
-### 8.11 Crawler politeness
+### 8.13 Crawler politeness
 
 The crawler obeys three rules, enforced in `tools/http/polite.py` and
 `tools/http/robots.py` rather than left to the caller:
@@ -477,7 +531,7 @@ Eleven tests cover this, including the exact gov.uk patterns the standard
 library gets wrong.
 
 
-### 8.12 Sector coverage
+### 8.14 Sector coverage
 
 Sector is inferred from the hostname and, where a ministry index supplied it,
 from the link text. It is reliable for dedicated domains (`health.`, `court.`,
@@ -533,7 +587,7 @@ domain-based census therefore cannot reach every ministry in every country, and
 this is a property of how governments deploy websites, not a gap in the method.
 
 
-### 8.13 Coverage with one provider: the vantage model
+### 8.15 Coverage with one provider: the vantage model
 
 The account is Vultr, which operates in 20 countries. A domestic probe is
 therefore impossible in the other 229. That is a constraint on the vantage

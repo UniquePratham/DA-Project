@@ -124,6 +124,41 @@ import civicweb_observatory as cwo
 citizen_view = cwo.load(domestic_only=True)   # 1,360 rows
 ```
 
+### The zone model
+
+`dashboard/static/zones.json` assigns every country to one of eight geographic
+zones and one default probe. It is a separate artefact from the measurement
+table, because it describes the *plan* rather than an observation.
+
+| Field | Meaning |
+|---|---|
+| `zone` | One of eight zone ids, or `null` for the three uninhabited territories |
+| `zone_label` | Human-readable zone name |
+| `probe_region` | The region that measures this country: domestic if one exists, else the zone default |
+| `probe_country` | ISO-3166 alpha-2 of that region |
+| `distance_km` | Great-circle distance from the country centroid to the probe |
+| `is_domestic` | True when the probe sits inside the country |
+| `measurable` | False when the distance exceeds 6,000 km |
+| `reason` | Why this probe was chosen, in one sentence |
+
+### Domains and URLs
+
+`dashboard/static/registry.json` carries one row per measured domain with its
+resolved URL. A domain is not a URL: 240 of 573 reachable domains resolve to a
+different host, so the estate is 573 hostnames but 564 distinct URLs.
+
+| Field | Meaning |
+|---|---|
+| `domain` | The hostname that was measured |
+| `url` | The URL it resolved to, or `null` if nothing was served |
+| `host` | The host of that URL, without scheme, port or path |
+| `redirected` | True when `host != domain` |
+| `zone`, `zone_label` | The zone that measured it |
+| `reachable` | True when a page was served and scored |
+
+Both counts are reported because they answer different questions: a domain count
+measures the estate, a URL count measures the destination.
+
 ---
 
 ## 9. Outcome flags

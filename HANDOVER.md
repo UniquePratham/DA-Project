@@ -46,6 +46,8 @@ distance, not a difference in the portals.**
 | Mobile viewport | 80.3% |
 | robots-disallowed | 76 |
 | WAF-blocked | 46 |
+| Distinct URLs (reachable) | 564 |
+| Domains redirecting to a different host | 240 (222 reachable) |
 
 Reproduce every one of these with:
 
@@ -60,7 +62,33 @@ python scripts/verify_paper_figures.py
 | domestic | 1,360 | 29.3% | 87.0 | 44.2 | 61.3 | **479 ms** |
 | nearest | 651 | 26.9% | 84.0 | 33.2 | 53.8 | **1,156 ms** |
 
-### C. Sector table
+### C. The zone base case
+
+Every country is assigned to one of **eight geographic zones**, each with **one
+default probe**. Zone membership is a geographic fact; the default probe is a
+choice, made as the in-zone region that puts the most zone members within the
+6,000 km cap.
+
+| Zone | Default probe | Countries | Domestic | Measurable | Unmeasurable |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| North America | `yto` Toronto | 6 | 3 | 6 | 0 |
+| Latin America | `scl` Santiago | 49 | 2 | 46 | 3 |
+| Western Europe | `cdg` Paris | 31 | 7 | 31 | 0 |
+| Eastern Europe & Central Asia | `waw` Warsaw | 29 | 1 | 29 | 0 |
+| Middle East | `tlv` Tel Aviv | 15 | 1 | 15 | 0 |
+| Africa | `jnb` Johannesburg | 60 | 1 | 50 | 10 |
+| South Asia | `del` Delhi NCR | 8 | 1 | 8 | 0 |
+| East Asia & Pacific | `itm` Osaka | 48 | 4 | 31 | 17 |
+
+`scripts/verify_zone_defaults.py` proves each default is the best in-zone
+choice, and fails if a catalogue region has no coordinate.
+
+### D. Domains and URLs
+
+A domain is not a URL. 240 of 573 reachable domains resolve to a different host,
+so the estate is 573 hostnames but 564 distinct URLs. Both counts are reported.
+
+### E. Sector table
 
 Sector is inferred from the hostname. A sector mean is reported only when at
 least ten of its domains answered; below that the mean is one or two portals
@@ -77,7 +105,7 @@ Excluded for insufficient reachable domains: transport (41 domains, 9 reachable)
 finance (29, 3), social (11, 2), police (16, 1), agriculture (9, 0), defence (6, 0),
 environment (1, 0).
 
-### D. Files
+### F. Files
 
 | Path | What it is |
 | :--- | :--- |
@@ -92,7 +120,7 @@ environment (1, 0).
 The dashboard reads JS globals rather than `fetch()`, so it works from a
 `file:///` URL with no server and no CORS problem.
 
-### E. Reading the CSV yourself
+### G. Reading the CSV yourself
 
 Namibia's ISO-3166 alpha-2 code is `NA`, which is also the default missing-value
 token in most CSV readers. A default `pandas.read_csv` silently drops all ten

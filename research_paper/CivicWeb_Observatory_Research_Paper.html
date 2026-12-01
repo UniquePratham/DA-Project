@@ -248,9 +248,11 @@ a { color: #111; text-decoration: none; }
 <li><strong>unmeasurable</strong> (50 countries) — the nearest region is more than 6,000 km away, so a latency figure would describe the path rather than the portal.</li>
 </ul>
 <p>This distinction produces the paper's main result. The same kind of portal answers in <strong>479 ms</strong> from inside its country and <strong>1,156 ms</strong> from the nearest foreign region. The <strong>677 ms gap is the cost of distance, not a difference in the portals.</strong> Accessibility falls from 87.0 to 84.0 and security from 44.2 to 33.2 across the same split, consistent with foreign clients receiving a degraded or blocked response.</p>
+<p>To make the base case statable rather than a per-country accident, every country is assigned to one of <strong>eight geographic zones</strong>, each with <strong>one default probe</strong> chosen as the in-zone region that covers the most members. A reader can check the assumption in one table instead of 180.</p>
+<p>A domain is not a URL. Of 573 reachable domains, <strong>240 resolve to a different host</strong>, so the 573 domains correspond to <strong>564 distinct URLs</strong>. We report both counts, because a reachability rate on domains and a rate on URLs answer different questions.</p>
 <p>Three further findings hold across the measured population. Transport encryption is effectively universal at <strong>99.8%</strong>, but header hardening averages only <strong>44.2 of 100</strong> on domestic probes. <strong>Education is the weakest sector on security</strong> at 26.6 across 420 domains, the largest single-sector deficit in the study. And <strong>76 domains were disallowed by robots.txt</strong> while <strong>46 were refused by a bot filter</strong>, both recorded as distinct outcomes rather than as failures.</p>
-<p>We release the dataset, the crawler, the discovery scripts and the vantage model so every figure can be recomputed from the raw responses.</p>
-<p><strong>Keywords:</strong> web measurement, e-governance, digital public infrastructure, web accessibility, WCAG 2.1, OWASP secure headers, internet measurement, vantage point, cross-country comparison.</p>
+<p>We release the dataset, the crawler, the discovery scripts, the zone model and the vantage model so every figure can be recomputed from the raw responses.</p>
+<p><strong>Keywords:</strong> web measurement, e-governance, digital public infrastructure, web accessibility, WCAG 2.1, OWASP secure headers, internet measurement, vantage point, zone base case, cross-country comparison.</p>
 <hr>
 </section><h2>I. Introduction</h2>
 <p>A citizen applying for a benefit, checking a land record, or filing a grievance now does it through a government website. When that site works, it saves a journey. When it does not, there is no fallback.</p>
@@ -260,20 +262,22 @@ a { color: #111; text-decoration: none; }
 <ul>
 <li><strong>A registry that can be audited.</strong> 93,365 domains across 93 countries, each traceable to a Certificate Transparency record, an official directory, or a ministry index. No hostname was guessed from a naming pattern.</li>
 <li><strong>A vantage model that makes the constraint explicit.</strong> Rather than exclude countries where a domestic probe is impossible, we measure them from the nearest region and label the row. The label is enforced in code, not asserted in prose.</li>
+<li><strong>A zone base case.</strong> Eight geographic zones, one default probe each, chosen as the in-zone region that covers the most members. The assumption is one line per zone instead of 180 per-country choices, and a script proves each default is the best in-zone choice.</li>
 <li><strong>The vantage finding.</strong> Measuring the same population from inside and outside its countries isolates the cost of distance from the quality of the portal.</li>
+<li><strong>Domains and URLs reported separately.</strong> 573 reachable domains resolve to 564 distinct URLs, because 240 redirect to a different host. A reachability rate on one is not a rate on the other.</li>
 <li><strong>A reproducible artefact.</strong> The dataset ships as Parquet, CSV and JSON under CC-BY-4.0, with a Python package, a CLI and a public dashboard.</li>
-<li><strong>A canonical release, not a raw log.</strong> The measurement log is append-only and contains duplicate hosts and empty-body responses. The release deduplicates to one row per host and refuses to score a document too small to audit. Both defects are documented in Section IV-D rather than silently corrected.</li>
+<li><strong>A canonical release, not a raw log.</strong> The measurement log is append-only and contains duplicate hosts and empty-body responses. The release deduplicates to one row per host and refuses to score a document too small to audit. Both defects are documented in Section IV-F rather than silently corrected.</li>
 </ul>
 <hr>
 <h2>II. Related Work and Background</h2>
 <h3>A. Accessibility standards</h3>
 <p>WCAG 2.1 organises accessibility into four principles: content must be perceivable, operable, understandable and robust. National guidelines add local requirements; India's GIGW 3.0, for example, mandates skip links, text resizing and a high-contrast mode.</p>
 <p>Automated tools check only part of this. axe-core catches missing alternative text, unlabelled form controls, insufficient contrast and similar structural faults. It cannot judge whether a page makes sense when read aloud in order, and it cannot judge cognitive load. We describe what we measured as automated conformance signals, not as WCAG certification.</p>
-<p><strong>What we actually ran.</strong> The cross-country release uses a <strong>DOM-signal accessibility index</strong>, not an axe-core audit. It scores four structural signals that axe-core also tests — alternative-text coverage, form-control labelling, a declared <code>html[lang]</code>, and a skip link — plus a toolbar affordance. We ran a real axe-core 4.x audit on a separate 400-domain India sample and report it in Section V-E as a calibration check, not as the population measurement. The distinction matters: the index is a proxy, and Section VII states what it cannot see.</p>
+<p><strong>What we actually ran.</strong> The cross-country release uses a <strong>DOM-signal accessibility index</strong>, not an axe-core audit. It scores four structural signals that axe-core also tests — alternative-text coverage, form-control labelling, a declared <code>html[lang]</code>, and a skip link — plus a toolbar affordance. We ran a real axe-core 4.x audit on a separate 400-domain India sample and report it in Section V-F as a calibration check, not as the population measurement. The distinction matters: the index is a proxy, and Section VII states what it cannot see.</p>
 <h3>B. Performance and Core Web Vitals</h3>
 <p>Google's Core Web Vitals give three user-centred thresholds: Largest Contentful Paint under 2.5 seconds, Interaction to Next Paint under 200 milliseconds, and Cumulative Layout Shift under 0.1. Measuring LCP properly requires a browser paint trace. We did not run one at this scale, so every LCP figure here is an estimate derived from time to first byte and document size.</p>
 <h3>C. Vantage point</h3>
-<p>Internet measurement has long known that where you measure from changes what you see. CDN routing, censorship middleboxes and national firewalls all produce different responses depending on the client's address. For government sites this effect is strong enough that a foreign vantage point is not merely noisier, it is systematically different. Section IV-C describes how we handle this when a domestic probe is unavailable.</p>
+<p>Internet measurement has long known that where you measure from changes what you see. CDN routing, censorship middleboxes and national firewalls all produce different responses depending on the client's address. For government sites this effect is strong enough that a foreign vantage point is not merely noisier, it is systematically different. Sections IV-C and IV-D describe how we handle this when a domestic probe is unavailable.</p>
 <hr>
 <h2>III. The Five-Pillar Framework</h2>
 <p>We group the measurements into five pillars, each with two sub-features, giving twelve variables.</p>
@@ -353,8 +357,8 @@ a { color: #111; text-decoration: none; }
 <p><strong>$S_{\text{axe}}$, the DOM-signal accessibility index.</strong> Four structural signals, each read from the parsed document:</p>
 <p>$$S_{\text{axe}} = 55 + 20 A_{\text{alt}} + 15 A_{\text{label}} + 5 I_{\text{lang}} + 5 I_{\text{skip}}$$</p>
 <p>where $A_{\text{alt}}$ is the fraction of <code>&lt;img&gt;</code> elements with non-empty <code>alt</code>, $A_{\text{label}}$ is the fraction of form controls carrying an <code>aria-label</code>, <code>aria-labelledby</code>, <code>id</code> or <code>title</code>, $I_{\text{lang}}$ is 1 when <code>&lt;html lang&gt;</code> is declared, and $I_{\text{skip}}$ is 1 when a skip-to-content link is present. The result is clamped to $[0, 100]$.</p>
-<p>The 55-point floor is deliberate and is a limitation, not a finding: a page with no images and no form fields scores 100 on the two coverage terms by vacuity. We therefore refuse to score a document smaller than 200 bytes at all (Section IV-D), because an empty body has nothing to audit and would otherwise score 90.</p>
-<p><strong>Calibration against axe-core.</strong> We ran a real axe-core 4.x audit on a separate 400-domain India sample. That sample and the cross-country release share only <strong>five domains</strong>, so the two cannot be calibrated against each other: there is no overlap to correlate. The axe-core result is therefore reported as an independent observation about a different population (Section V-E), not as validation of the index. This is a gap in the study, and Section VII states it as one.</p>
+<p>The 55-point floor is deliberate and is a limitation, not a finding: a page with no images and no form fields scores 100 on the two coverage terms by vacuity. We therefore refuse to score a document smaller than 200 bytes at all (Section IV-F), because an empty body has nothing to audit and would otherwise score 90.</p>
+<p><strong>Calibration against axe-core.</strong> We ran a real axe-core 4.x audit on a separate 400-domain India sample. That sample and the cross-country release share only <strong>five domains</strong>, so the two cannot be calibrated against each other: there is no overlap to correlate. The axe-core result is therefore reported as an independent observation about a different population (Section V-F), not as validation of the index. This is a gap in the study, and Section VII states it as one.</p>
 <h3>Pillar 2: Performance</h3>
 <p><strong>$L_{\text{ttfb}}$.</strong> Wall-clock time from request dispatch to the first response byte, taken with <code>time.perf_counter()</code> on the probe.</p>
 <p><strong>$T_{\text{lcp}}$, estimated Largest Contentful Paint.</strong> Derived from the measured TTFB and the real document size:</p>
@@ -456,9 +460,111 @@ $$</p>
 </tbody>
 </table>
 <p>Of the 180 countries classified <code>nearest</code>, 64 were actually measured in this release; the remaining 116 are classified and ready but not yet probed.</p>
-<p>The nearest region is chosen by great-circle distance from the country's centroid to each available region, using a haversine calculation. The distance is recorded on every row.</p>
 <p>The rule is enforced structurally: a row is marked <code>domestic_probe = true</code> only when the probe's region country equals the target country. A foreign probe can never be presented as domestic.</p>
-<h3>D. Keeping failure separate from measurement</h3>
+<h3>D. The zone base case</h3>
+<p>Choosing "the nearest region" per country is defensible but produces 180 different probe choices, which makes a base case impossible to state: every country has its own probe, its own distance and its own latency baseline. We therefore assign every country to one of <strong>eight geographic zones</strong> and give each zone <strong>one default probe</strong>.</p>
+<p>The rule has two parts, and they are different in kind:</p>
+<ol>
+<li><strong>Zone membership is a geographic fact.</strong> India is in South Asia; Brazil is in South America. The table is a lookup, not a measurement.</li>
+<li><strong>The default probe is a choice.</strong> Among regions <em>inside the zone</em>, it is the one that puts the most zone members within the 6,000 km cap, then the lowest mean distance. A probe outside the zone is rejected even when it is closer, because the zone is the unit of analysis: a Middle East country measured from Mumbai is not a Middle East vantage.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Zone</th>
+<th style="text-align: left;">Default probe</th>
+<th style="text-align: right;">Countries</th>
+<th style="text-align: right;">Domestic</th>
+<th style="text-align: right;">Measurable</th>
+<th style="text-align: right;">Unmeasurable</th>
+<th style="text-align: right;">Max distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">North America</td>
+<td style="text-align: left;"><code>yto</code> Toronto</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3,773 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">Latin America</td>
+<td style="text-align: left;"><code>scl</code> Santiago</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6,440 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">Western Europe</td>
+<td style="text-align: left;"><code>cdg</code> Paris</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3,292 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">Eastern Europe &amp; Central Asia</td>
+<td style="text-align: left;"><code>waw</code> Warsaw</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4,674 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">Middle East</td>
+<td style="text-align: left;"><code>tlv</code> Tel Aviv</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2,522 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: left;"><code>jnb</code> Johannesburg</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">7,357 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">South Asia</td>
+<td style="text-align: left;"><code>del</code> Delhi NCR</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2,856 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">East Asia &amp; Pacific</td>
+<td style="text-align: left;"><code>itm</code> Osaka</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">11,939 km</td>
+</tr>
+</tbody>
+</table>
+<p>Three zones cannot be covered by one probe. <strong>Africa</strong> has one region for 60 countries, and 10 members are more than 6,000 km from Johannesburg. <strong>East Asia &amp; Pacific</strong> spans 11,939 km, from Mongolia to Samoa, so 17 members are out of reach. <strong>Latin America</strong> has only two regions, and neither covers the Caribbean. Those countries are marked <code>unmeasurable</code> rather than measured badly, which is the honest outcome: a latency figure from 7,000 km describes the ocean cable, not the portal.</p>
+<p>The base case is therefore one sentence per zone — <em>"South Asia is measured from Delhi NCR"</em> — and a reader can check it against the table. <code>scripts/verify_zone_defaults.py</code> proves each default is the best in-zone choice by coverage, and fails if a region in the catalogue has no coordinate (which is how Tel Aviv was once silently excluded, leaving the Middle East with no in-zone probe at all).</p>
+<h3>E. Domains and URLs are different populations</h3>
+<p>A domain is not a URL. Of 573 reachable domains, <strong>240 resolve to a different host</strong>: <code>abs.gov.au</code> to <code>www.abs.gov.au</code>, <code>aap.gov.md</code> to <code>inamp.gov.md</code>, <code>algoritme.overheid.nl</code> to <code>algoritmes.overheid.nl</code>. Nine domains resolve to a single parked page. The 573 reachable domains therefore correspond to <strong>564 distinct URLs</strong>, and the two counts answer different questions:</p>
+<ul>
+<li><strong>Domains</strong> measure the estate: how many government hostnames exist and answer.</li>
+<li><strong>URLs</strong> measure the destination: how many distinct pages a citizen actually lands on.</li>
+</ul>
+<p>We report both. A reachability rate computed on domains counts a redirect as a success for the origin host; a rate computed on URLs counts the destination. Neither is wrong, but a paper that reports one without saying which is ambiguous. The registry publishes both per country.</p>
+<h3>F. Keeping failure separate from measurement</h3>
 <p>When a domain does not respond, we record why and leave its metrics empty. A DNS failure is stored as <code>DNS or connection failure</code>, a timeout as <code>HTTP 504</code>, a blocked request as <code>WAF challenge (HTTP 403)</code>, and the accessibility and security columns stay <code>null</code>. We never write a zero into a metric we did not measure.</p>
 <p>Two cases need care, and both were bugs before they were rules:</p>
 <p><strong>A response with no document.</strong> A host can return <code>HTTP 200</code> with a body under 200 bytes — an empty shell, a redirect stub, or a bot-check page. There is no DOM to audit, so the coverage terms in the accessibility index would score it 100 by vacuity and the page would land at 90.0, above the population mean. The canonical release refuses to score any document under 200 bytes: the row keeps its status, latency and the SHA-256 of what arrived, and every content score is <code>null</code>. 33 rows were affected.</p>
@@ -558,7 +664,42 @@ $$</p>
 <p>Sectors with fewer than ten reachable domains — transport (41 domains, 9 reachable), finance (29, 3), social (11, 2), police (16, 1), agriculture (9, 0), defence (6, 0), environment (1, 0) — are excluded from the table. Their reachability is reported in the dataset but their pillar means are not, because a mean over one or two portals is not a sector finding.</p>
 <h3>D. Inclusion</h3>
 <p><strong>41.2%</strong> of reachable domains carry content in a non-English language or script, and <strong>80.3%</strong> declare a responsive viewport. Language inclusion is the weakest pillar by a wide margin, and it is the one most likely to matter to the citizens who need government services most.</p>
-<h3>E. Calibration: a real axe-core audit</h3>
+<h3>E. Domains and URLs are different populations</h3>
+<p>A domain is not a URL, and the difference is large enough to change a headline. Of 573 reachable domains, <strong>240 (41.9%) resolve to a different host</strong>. The 573 domains therefore correspond to <strong>564 distinct URLs</strong>, and nine domains resolve to a single parked page.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Measure</th>
+<th style="text-align: right;">Count</th>
+<th style="text-align: left;">What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Domains measured</td>
+<td style="text-align: right;">2,011</td>
+<td style="text-align: left;">How many government hostnames exist in the registry</td>
+</tr>
+<tr>
+<td style="text-align: left;">Domains reachable</td>
+<td style="text-align: right;">573</td>
+<td style="text-align: left;">How many hostnames answer</td>
+</tr>
+<tr>
+<td style="text-align: left;">Distinct URLs</td>
+<td style="text-align: right;">564</td>
+<td style="text-align: left;">How many distinct pages a citizen lands on</td>
+</tr>
+<tr>
+<td style="text-align: left;">Redirected to a different host</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: left;">How many hostnames are aliases for another</td>
+</tr>
+</tbody>
+</table>
+<p>The two counts answer different questions and neither is wrong, but a paper that reports one without saying which is ambiguous. A reachability rate computed on domains counts a redirect as a success for the origin host; a rate computed on URLs counts the destination. We report both, per country, in the registry.</p>
+<p>The redirects are not noise. <code>abs.gov.au</code> to <code>www.abs.gov.au</code> is a canonicalisation; <code>aap.gov.md</code> to <code>inamp.gov.md</code> is an agency that has been absorbed into another; <code>alumni.curtin.edu.au</code> to a form-redirection page is a host that no longer serves its own content. A study that counts only domains would report all three as three working portals.</p>
+<h3>F. Calibration: a real axe-core audit</h3>
 <p>The cross-country release scores accessibility with a DOM-signal index, not axe-core. To check whether that index is measuring something real, we ran a genuine axe-core 4.x audit on a separate 400-domain India sample in headless Chromium, restricted to the <code>wcag2a</code>, <code>wcag2aa</code>, <code>wcag21a</code> and <code>wcag21aa</code> rule tags.</p>
 <table>
 <thead>
@@ -631,7 +772,7 @@ $$</p>
 <p><strong>A country code can collide with a missing-value sentinel.</strong> Namibia's ISO-3166 alpha-2 code is <code>NA</code>, which is also the default missing-value token in most CSV readers. Every Namibian row was silently dropped from the first build of these aggregates — ten domains and one whole country, with no error raised. The released reader disables the default sentinel list and treats only an empty field as missing. Anyone re-analysing the CSV with a default reader will reproduce the bug, so the reader ships with the dataset.</p>
 </li>
 <li>
-<p><strong>The accessibility index is a proxy, not an audit.</strong> The cross-country release scores four structural signals read from the parsed DOM. It is not axe-core, and it cannot be validated against axe-core with this data because the two samples share only five domains. The 400-domain axe-core audit in Section V-E is the trustworthy accessibility measurement, and it covers one country. A reader who needs a defensible accessibility figure should use that, not the index.</p>
+<p><strong>The accessibility index is a proxy, not an audit.</strong> The cross-country release scores four structural signals read from the parsed DOM. It is not axe-core, and it cannot be validated against axe-core with this data because the two samples share only five domains. The 400-domain axe-core audit in Section V-F is the trustworthy accessibility measurement, and it covers one country. A reader who needs a defensible accessibility figure should use that, not the index.</p>
 </li>
 <li>
 <p><strong>The 55-point floor in the index is a design choice, not a finding.</strong> A page with no images and no form fields scores 100 on the two coverage terms by vacuity. This is why the index compresses the population into a narrow band (55–100) and why its mean of 86.1 should not be read as "86% accessible". It is a relative ordering, not an absolute level.</p>
@@ -642,13 +783,23 @@ $$</p>
 <li>
 <p><strong>The raw log is append-only and must not be aggregated directly.</strong> 128 hosts were measured in more than one job, giving 2,143 rows for 2,011 distinct domains. The canonical release keeps the latest measurement per host. Aggregating the raw log double-counts those hosts in every mean and inflates the population by 6.6%.</p>
 </li>
+<li>
+<p><strong>The zone default is a choice, not a fact.</strong> Zone membership is geographic, but the probe assigned to each zone is a decision. It is the in-zone region that covers the most members, and <code>scripts/verify_zone_defaults.py</code> proves it, but a different rule would produce a different default and a different latency baseline. The rule is stated so a reader can disagree with it.</p>
+</li>
+<li>
+<p><strong>Three zones cannot be covered by one probe.</strong> Africa has one region for 60 countries and 10 members are more than 6,000 km from it; East Asia &amp; Pacific spans 11,939 km and 17 members are out of reach; Latin America has two regions and neither covers the Caribbean. Those countries are marked <code>unmeasurable</code> rather than measured badly, which is why the zone table has a non-zero unmeasurable column.</p>
+</li>
+<li>
+<p><strong>A domain count is not a URL count.</strong> 240 of 573 reachable domains redirect to a different host, so the reachable population is 573 domains but 564 URLs. A reachability rate computed on one is not a rate on the other, and this paper reports both.</p>
+</li>
 </ol>
 <hr>
 <h2>VIII. Conclusion</h2>
-<p>We measured 2,011 public-sector web domains across 82 countries, from the best vantage available for each, and recorded which vantage produced every row.</p>
+<p>We measured 2,011 public-sector web domains across 82 countries, from the best vantage available for each, and recorded which vantage produced every row. Every country is assigned to one of eight zones with a single default probe, so the base case is one line per zone rather than a per-country accident.</p>
 <p>The picture is not one of collapse but of unevenness. Transport encryption is essentially solved at 99.8%. Header hardening is not, at 44.2. Accessibility is mediocre almost everywhere and excellent almost nowhere, and the tightness of that distribution means the fix is templated rather than individual.</p>
 <p>The methodological result is that <strong>distance costs 677 ms</strong>. A study that measures only from inside, or only from outside, cannot see that. Recording the vantage on every row is what makes the comparison possible, and it is the difference between a measurement and an assertion.</p>
-<p>Everything in this paper can be recomputed from the released data. The dataset ships as Parquet, CSV and JSON under CC-BY-4.0; the crawler, discovery scripts and vantage model are in the repository; and the observatory is live at <code>https://uniquepratham.github.io/</code>.</p>
+<p>A second result is that <strong>a domain is not a URL</strong>. 240 of 573 reachable domains redirect to a different host, so the estate is 573 hostnames but 564 destinations. Reporting one count without the other hides the difference between a portal that serves its own content and one that is an alias for another.</p>
+<p>Everything in this paper can be recomputed from the released data. The dataset ships as Parquet, CSV and JSON under CC-BY-4.0; the crawler, discovery scripts, zone model and vantage model are in the repository; and the observatory is live at <code>https://uniquepratham.github.io/</code>.</p>
 <pre><code class="language-python">import civicweb_observatory as cwo
 
 cwo.load()                    # 2,011 measured domains

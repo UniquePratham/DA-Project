@@ -13,6 +13,8 @@
 <script src="static/world.js" defer></script>
 <script src="static/world_map.js" defer></script>
 <script src="static/global.js" defer></script>
+<script src="static/zones.js" defer></script>
+<script src="static/registry.js" defer></script>
 <script src="static/app.js" defer></script>
 </head>
 <body>
@@ -312,6 +314,36 @@
 
       <section class="section" style="margin-top: var(--s6)">
         <div class="section__head">
+          <h2 class="section__title">Zone base cases</h2>
+          <span class="section__note">Eight zones, one default probe each</span>
+        </div>
+        <p class="section__lede">
+          A per-country probe choice gives 180 different answers, which makes a base case impossible to
+          state. Every country is instead assigned to one of eight geographic zones, and each zone has
+          one default probe. A country with a domestic region keeps it; every other country is measured
+          from its zone's default. The default is the in-zone region that puts the most zone members
+          within 6,000 km, so the assumption is one line per zone rather than a per-country accident.
+        </p>
+        <div class="ledger-scroll">
+          <table class="ledger" id="zone-table">
+            <thead>
+              <tr>
+                <th scope="col">Zone</th>
+                <th scope="col">Default probe</th>
+                <th scope="col" style="text-align:right">Countries</th>
+                <th scope="col" style="text-align:right">Domestic</th>
+                <th scope="col" style="text-align:right">Measurable</th>
+                <th scope="col" style="text-align:right">Unmeasurable</th>
+                <th scope="col" style="text-align:right">Max distance</th>
+              </tr>
+            </thead>
+            <tbody id="zone-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" style="margin-top: var(--s6)">
+        <div class="section__head">
           <h2 class="section__title">Country ranking</h2>
           <span class="section__note">Measured countries, by accessibility</span>
         </div>
@@ -321,6 +353,7 @@
               <tr>
                 <th scope="col" style="width:3rem">#</th>
                 <th scope="col">Country</th>
+                <th scope="col">Zone</th>
                 <th scope="col">Vantage</th>
                 <th scope="col" style="text-align:right">Domains</th>
                 <th scope="col" style="text-align:right">Reachable</th>
@@ -340,25 +373,34 @@
       <div class="section" style="border-top:0; padding-top:0">
         <div class="section__head">
           <h2 class="section__title">Domain registry</h2>
-          <span class="section__note">Every measured domain</span>
+          <span class="section__note" id="registry-note">Every measured domain</span>
         </div>
         <p class="section__lede">
-          Every domain with its measured values and the probe that produced them. A domain that did not
-          answer keeps its diagnostic reason instead of a zero score, so a missing number always means
-          &ldquo;not measured&rdquo; rather than &ldquo;measured as zero&rdquo;.
+          Every measured domain with the URL it actually resolved to, the zone that measured it, and
+          its measured values. A domain that did not answer keeps its diagnostic reason instead of a
+          zero score, so a missing number always means &ldquo;not measured&rdquo; rather than
+          &ldquo;measured as zero&rdquo;.
         </p>
       </div>
+
+      <div class="registry-totals" id="registry-totals"></div>
 
       <div class="ledger-tools">
         <div class="field">
           <label class="field__label" for="registry-search">Search</label>
           <input class="input input--search" id="registry-search" type="search"
-                 placeholder="domain, entity, country&hellip;" autocomplete="off">
+                 placeholder="domain, URL, country&hellip;" autocomplete="off">
         </div>
         <div class="field">
-          <label class="field__label" for="registry-tier">Tier</label>
-          <select class="select" id="registry-tier">
-            <option value="all">All tiers</option>
+          <label class="field__label" for="registry-country">Country</label>
+          <select class="select" id="registry-country">
+            <option value="all">All countries</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="registry-zone">Zone</label>
+          <select class="select" id="registry-zone">
+            <option value="all">All zones</option>
           </select>
         </div>
         <div class="field">
@@ -367,12 +409,14 @@
             <option value="all">All</option>
             <option value="reachable" selected>Reachable</option>
             <option value="unreachable">Unreachable</option>
+            <option value="redirected">Redirected host</option>
           </select>
         </div>
         <div class="field">
           <label class="field__label" for="registry-sort">Sort</label>
           <select class="select" id="registry-sort">
             <option value="domain">Domain, A to Z</option>
+            <option value="country">Country, A to Z</option>
             <option value="acc">Accessibility, high to low</option>
             <option value="sec">Security, high to low</option>
             <option value="lat">Latency, low to high</option>
@@ -389,10 +433,10 @@
           <thead>
             <tr>
               <th scope="col">Domain</th>
-              <th scope="col">Entity</th>
-              <th scope="col">Tier</th>
+              <th scope="col">Resolved URL</th>
               <th scope="col">Country</th>
-              <th scope="col" style="text-align:right">Reachable</th>
+              <th scope="col">Zone</th>
+              <th scope="col" style="text-align:right">Status</th>
               <th scope="col" style="text-align:right">Access.</th>
               <th scope="col" style="text-align:right">Security</th>
               <th scope="col" style="text-align:right">TTFB</th>

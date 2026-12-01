@@ -93,9 +93,26 @@ CENTROIDS: dict[str, tuple[float, float]] = {
     "UZ": (41.0, 64.0), "VA": (41.9, 12.5), "VC": (13.2, -61.2), "VE": (8.0, -66.0),
     "VN": (16.0, 106.0), "VU": (-16.0, 167.0), "WS": (-13.8, -172.1), "XK": (42.6, 20.9),
     "YE": (15.0, 48.0), "ZA": (-29.0, 24.0), "ZM": (-15.0, 30.0), "ZW": (-20.0, 30.0),
+    # Small states and territories. Without these a country cannot be assigned a
+    # distance, so it silently drops out of the zone model.
+    "AI": (18.2, -63.1), "AS": (-14.3, -170.7), "AX": (60.2, 19.9), "BL": (17.9, -62.8),
+    "BM": (32.3, -64.8), "BQ": (12.2, -68.2), "CC": (-12.2, 96.8), "CK": (-21.2, -159.8),
+    "CW": (12.2, -69.0), "CX": (-10.5, 105.7), "EH": (24.2, -12.9), "FK": (-51.8, -59.0),
+    "FO": (62.0, -7.0), "GF": (4.0, -53.0), "GG": (49.5, -2.6), "GI": (36.1, -5.3),
+    "GL": (72.0, -40.0), "GP": (16.2, -61.6), "GU": (13.4, 144.8), "HM": (-53.1, 73.5),
+    "IM": (54.2, -4.5), "IO": (-6.3, 71.9), "JE": (49.2, -2.1), "KY": (19.3, -81.2),
+    "MF": (18.1, -63.1), "MP": (15.2, 145.8), "MQ": (14.6, -61.0), "MS": (16.7, -62.2),
+    "NC": (-21.3, 165.5), "NF": (-29.0, 167.9), "NU": (-19.1, -169.9), "PF": (-17.7, -149.4),
+    "PM": (46.9, -56.3), "PN": (-25.1, -130.1), "PR": (18.2, -66.4), "RE": (-21.1, 55.5),
+    "SH": (-15.9, -5.7), "SJ": (78.2, 15.6), "SX": (18.0, -63.1), "TC": (21.7, -71.8),
+    "TF": (-49.3, 69.4), "TK": (-9.2, -171.8), "UM": (19.3, 166.6), "VG": (18.4, -64.6),
+    "VI": (18.3, -64.9), "WF": (-13.3, -176.2), "YT": (-12.8, 45.2),
 }
 
-#: Region coordinates, for computing the nearest probe.
+#: Region coordinates, for computing the nearest probe. Every region in the
+#: live catalogue must appear here, or it is silently excluded from selection —
+#: which is how Tel Aviv went missing and left the Middle East with no in-zone
+#: probe. `scripts/verify_zone_defaults.py` asserts the two sets match.
 REGION_COORDS: dict[str, tuple[float, float]] = {
     "ams": (52.4, 4.9), "atl": (33.7, -84.4), "blr": (13.0, 77.6),
     "bom": (19.1, 72.9), "cdg": (49.0, 2.5), "del": (28.6, 77.2),
@@ -107,8 +124,7 @@ REGION_COORDS: dict[str, tuple[float, float]] = {
     "scl": (-33.4, -70.7), "sea": (47.6, -122.3), "sgp": (1.3, 103.8),
     "sjc": (37.3, -121.9), "sto": (59.3, 18.1), "syd": (-33.9, 151.2),
     "waw": (52.2, 21.0), "yto": (43.7, -79.4), "sao": (-23.5, -46.6),
-    "bog": (4.7, -74.1), "mxp": (45.5, 9.2), "man": (53.5, -2.2),
-    "hon": (21.3, -157.9),
+    "mxp": (45.5, 9.2), "man": (53.5, -2.2), "tlv": (32.1, 34.8),
 }
 
 

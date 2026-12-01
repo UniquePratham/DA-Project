@@ -2385,6 +2385,97 @@ a:hover {
   font-size: var(--fs-micro);
 }
 
+
+/* ------------------------------------------------- registry totals + links */
+
+.registry-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-faint);
+  margin-bottom: var(--s4);
+}
+
+.registry-total {
+  padding: var(--s3) var(--s3) var(--s3) 0;
+  border-left: 1px solid var(--rule-faint);
+  padding-left: var(--s3);
+  min-width: 0;
+}
+
+.registry-total:first-child { border-left: 0; padding-left: 0; }
+
+.registry-total__k {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.registry-total__v {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.registry-total__n {
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.registry-url {
+  max-width: 26rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.registry-link {
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-faint);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+}
+
+.registry-link:hover,
+.registry-link:focus-visible {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.registry-redirect {
+  color: var(--data-4);
+  margin-left: 4px;
+  font-size: var(--fs-micro);
+}
+
+.pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  border: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.pill--ok { color: var(--ink-2); border-color: var(--rule); }
+.pill--off { color: var(--ink-3); border-color: var(--rule-faint); }
+
+@media (max-width: 720px) {
+  .registry-url { max-width: 12rem; }
+}
+
 /* --------------------------------------------------- world map selection */
 
 .world-country {

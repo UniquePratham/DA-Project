@@ -10,6 +10,7 @@ Usage:
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -94,12 +95,25 @@ def figures() -> dict:
     # minimum sample before a country is ranked at all.
     countries = countries[countries["count"] >= MIN_COUNTRY_DOMAINS]
 
+    # Domains and URLs are different populations: a domain that redirects to a
+    # different host is one hostname but a different destination.
+    live_urls = {u for u in live["final_url"].dropna() if isinstance(u, str)}
+    redirected = 0
+    for d, u in zip(live["domain_name"], live["final_url"]):
+        if not isinstance(u, str):
+            continue
+        m = re.match(r"^[a-z]+://([^/:]+)", u, re.I)
+        if m and m.group(1).lower() != d.lower():
+            redirected += 1
+
     return {
         "total": len(df),
         "live": len(live),
         "reach": len(live) / len(df) * 100,
         "countries": df["probe_country"].nunique(),
         "countries_live": live["probe_country"].nunique(),
+        "urls": len(live_urls),
+        "redirected": redirected,
         "acc": live["sub_accessibility_score"].mean(),
         "sec": live["sub_security_headers_score"].mean(),
         "maturity": live["observatory_maturity_score"].mean(),
@@ -250,7 +264,7 @@ def build(f: dict) -> str:
         <ol class="findings" style="margin-top:6mm">
           <li><span class="idx">01</span><p><b>One provider, twenty countries.</b> A domestic probe exists for a handful of countries and no more. Excluding the rest would discard most of the world; calling a foreign probe domestic would be a lie.</p></li>
           <li><span class="idx">02</span><p><b>So we label the row.</b> <span class="mono">domestic_probe</span> is true only when the probe's region country equals the target country. The rule is enforced in code, not asserted in prose.</p></li>
-          <li><span class="idx">03</span><p><b>And we record the distance.</b> The nearest region is chosen by haversine distance from the country centroid, and that distance is stored on every row.</p></li>
+          <li><span class="idx">03</span><p><b>And we fix the base case.</b> Eight geographic zones, one default probe each, chosen as the in-zone region that covers the most members. The assumption is one line per zone, not 180 per-country choices.</p></li>
         </ol>
       </div>
 
@@ -292,8 +306,8 @@ def build(f: dict) -> str:
   <div class="body">
     <h2>Accessibility is uniformly mediocre. Security is worse.</h2>
 
-    <div class="split split--narrow" style="margin-top:1mm; flex:1 1 auto; min-height:0">
-      <div style="display:flex; flex-direction:column">
+    <div class="split split--narrow" style="margin-top:1mm; flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1fr)">
+      <div style="display:flex; flex-direction:column; min-height:0; overflow:hidden">
         <p style="font-size:9.8pt">
           Reachability is <b>{f['reach']:.1f}%</b>, not the 85% a curated list would give.
           Certificate Transparency records certificates for staging hosts, internal
@@ -302,26 +316,25 @@ def build(f: dict) -> str:
           citizen portal.
         </p>
 
-        <div style="margin-top:5mm">
+        <div style="margin-top:4mm">
           {sector_bars}
         </div>
 
-        <p style="font-size:8.4pt; color:#8a7f76; margin-top:4mm">
+        <p style="font-size:8.4pt; color:#8a7f76; margin-top:3mm">
           Mean header-hardening score by sector, reachable domains only.
         </p>
 
-        <div style="margin-top:auto; padding-top:5mm; border-top:0.6pt solid #c9bfb4">
-          <h3 style="margin-bottom:2mm">The gap in one line</h3>
-          <p style="font-size:9.4pt; margin:0">
-            Transport encryption is effectively universal at <b class="accent">{f['https']:.1f}%</b>,
-            but header hardening averages <b class="accent">{f['sec']:.1f}</b>. The strongest
-            controls &mdash; CSP and HSTS &mdash; are the least deployed, and both are edge
-            configuration that needs no application work.
+        <div style="margin-top:auto; padding-top:3mm; border-top:0.6pt solid #c9bfb4">
+          <h3 style="margin-bottom:1.4mm">The gap in one line</h3>
+          <p style="font-size:8.8pt; margin:0">
+            Encryption is universal at <b class="accent">{f['https']:.1f}%</b>, but header
+            hardening averages <b class="accent">{f['sec']:.1f}</b>. CSP and HSTS are the least
+            deployed controls, and both are edge configuration that needs no application work.
           </p>
         </div>
       </div>
 
-      <div style="display:flex; flex-direction:column">
+      <div style="display:flex; flex-direction:column; min-height:0; overflow:hidden">
         <table>
           <thead>
             <tr>
@@ -336,25 +349,25 @@ def build(f: dict) -> str:
         </table>
 
         <p style="font-size:8.4pt; color:#8a7f76; margin-top:3mm">
-          Sectors with fewer than ten reachable domains are excluded: a mean over
-          one or two portals is not a sector finding.
+          Sectors with fewer than ten reachable domains are excluded: a mean over one or
+          two portals is not a sector finding. Sector is inferred from the hostname, so
+          {f['sectors']['general']['n']:,} of {f['total']:,} rows are
+          <span class="mono">general</span>.
         </p>
 
-        <div style="margin-top:auto; padding-top:5mm; border-top:0.6pt solid #c9bfb4">
-          <h3 style="margin-bottom:2mm">What the table cannot say</h3>
-          <p style="font-size:9.4pt; margin:0">
-            Sector is inferred from the hostname, so it separates dedicated domains
-            (<span class="mono">health.</span>, <span class="mono">court.</span>) and puts
-            everything else in <span class="mono">general</span>. {f['sectors']['general']['n']:,}
-            of {f['total']:,} rows are <span class="mono">general</span>, so this is a
-            comparison of the identifiable subset, not the whole population.
-          </p>
-        </div>
-
-        <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:5mm">
+        <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:3mm">
           <div class="stat"><span class="k">Multilingual</span><div class="v">{f['multi']:.1f}<small>%</small></div><div class="n">Non-English lang or script</div></div>
           <div class="stat"><span class="k">Mobile viewport</span><div class="v">{f['mobile']:.1f}<small>%</small></div><div class="n">width=device-width</div></div>
           <div class="stat"><span class="k">Median TTFB</span><div class="v">{f['median_ttfb']:.0f}<small> ms</small></div><div class="n">Wall clock on the probe</div></div>
+        </div>
+
+        <div style="margin-top:3mm; padding-top:3mm; border-top:0.6pt solid #c9bfb4">
+          <h3 style="margin-bottom:1.4mm">A domain is not a URL</h3>
+          <p style="font-size:8.8pt; margin:0">
+            <b class="accent">{f['redirected']:,}</b> of {f['live']:,} reachable domains resolve to a
+            <em>different host</em>: {f['live']:,} hostnames, <b class="accent">{f['urls']:,}</b>
+            distinct URLs. We report both.
+          </p>
         </div>
       </div>
     </div>

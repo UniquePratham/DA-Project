@@ -33,8 +33,18 @@
     live: [],
     global: null,
     world: null,
+    zones: null,
+    registryData: null,
     selectedCountry: null,
-    registry: { page: 0, size: 40, query: '', tier: 'all', status: 'all', sort: 'domain' },
+    registry: {
+      page: 0,
+      size: 40,
+      query: '',
+      country: 'all',
+      zone: 'all',
+      status: 'all',
+      sort: 'domain',
+    },
     theme: 'light',
   };
 
@@ -501,6 +511,34 @@
       .join('');
   }
 
+  function renderZoneTable() {
+    const body = $('#zone-table-body');
+    const z = state.zones;
+    if (!body || !z) return;
+    const rows = (z.zones || []).filter((r) => r.zone !== 'unclassified');
+    body.innerHTML = rows
+      .map(
+        (r) =>
+          '<tr>' +
+          `<td><b>${esc(r.label)}</b></td>` +
+          `<td><code>${esc(r.default_region || '—')}</code></td>` +
+          `<td class="num">${int(r.countries)}</td>` +
+          `<td class="num">${int(r.domestic)}</td>` +
+          `<td class="num">${int(r.measurable)}</td>` +
+          `<td class="num">${int(r.unmeasurable)}</td>` +
+          `<td class="num">${r.max_distance_km ? int(r.max_distance_km) + ' km' : '—'}</td>` +
+          '</tr>'
+      )
+      .join('');
+  }
+
+  function zoneOfCountry(code) {
+    const z = state.zones;
+    if (!z) return null;
+    const c = (z.countries || []).find((x) => x.country === code);
+    return c ? c.zone_label : null;
+  }
+
   function renderCountryRank() {
     const body = $('#country-rank-body');
     const g = state.global;
@@ -512,6 +550,7 @@
           '<tr>' +
           `<td class="muted">${i + 1}</td>` +
           `<td><b>${esc(c.name)}</b> <span class="muted">${esc(c.code)}</span></td>` +
+          `<td class="muted">${esc(zoneOfCountry(c.code) || '—')}</td>` +
           `<td class="muted">${c.domestic_probe ? 'domestic' : 'nearest'}</td>` +
           `<td class="num">${int(c.domains)}</td>` +
           `<td class="num">${int(c.reachable)} <span class="muted">${dec(c.reach_pct)}%</span></td>` +
@@ -560,32 +599,95 @@
 
   /* ----------------------------------------------------------- registry */
 
+  function registryRows() {
+    const d = state.registryData;
+    return d && d.rows ? d.rows : [];
+  }
+
   function filteredRows() {
     const r = state.registry;
-    let rows = state.rows;
+    let rows = registryRows();
+
     if (r.query) {
       const q = r.query.toLowerCase();
       rows = rows.filter(
         (x) =>
           (x.domain || '').toLowerCase().includes(q) ||
-          (x.entity || '').toLowerCase().includes(q) ||
-          (x.state || '').toLowerCase().includes(q) ||
+          (x.url || '').toLowerCase().includes(q) ||
+          (x.country_name || '').toLowerCase().includes(q) ||
           (x.country || '').toLowerCase().includes(q)
       );
     }
-    if (r.tier !== 'all') rows = rows.filter((x) => x.level === r.tier);
+    if (r.country !== 'all') rows = rows.filter((x) => x.country === r.country);
+    if (r.zone !== 'all') rows = rows.filter((x) => x.zone === r.zone);
     if (r.status === 'reachable') rows = rows.filter((x) => x.reachable);
     if (r.status === 'unreachable') rows = rows.filter((x) => !x.reachable);
+    if (r.status === 'redirected') rows = rows.filter((x) => x.redirected);
 
     const key = r.sort;
     rows = rows.slice().sort((a, b) => {
       if (key === 'domain') return (a.domain || '').localeCompare(b.domain || '');
-      if (key === 'acc') return (b.acc_score || -1) - (a.acc_score || -1);
-      if (key === 'sec') return (b.sec_score || -1) - (a.sec_score || -1);
-      if (key === 'lat') return (a.latency_ms || 1e9) - (b.latency_ms || 1e9);
+      if (key === 'country') {
+        const c = (a.country_name || '').localeCompare(b.country_name || '');
+        return c !== 0 ? c : (a.domain || '').localeCompare(b.domain || '');
+      }
+      if (key === 'acc') return (b.acc == null ? -1 : b.acc) - (a.acc == null ? -1 : a.acc);
+      if (key === 'sec') return (b.sec == null ? -1 : b.sec) - (a.sec == null ? -1 : a.sec);
+      if (key === 'lat') return (a.ttfb == null ? 1e9 : a.ttfb) - (b.ttfb == null ? 1e9 : b.ttfb);
       return 0;
     });
     return rows;
+  }
+
+  function renderRegistryTotals() {
+    const host = $('#registry-totals');
+    const d = state.registryData;
+    if (!host || !d) return;
+    const t = d.totals;
+    const rows = filteredRows();
+    const shownDomains = rows.length;
+    const shownUrls = new Set(rows.map((x) => x.url).filter(Boolean)).size;
+
+    const cell = (k, v, n) =>
+      `<div class="registry-total"><span class="registry-total__k">${esc(k)}</span>` +
+      `<div class="registry-total__v">${v}</div>` +
+      `<div class="registry-total__n">${esc(n)}</div></div>`;
+
+    host.innerHTML =
+      cell('Domains', int(t.domains), `${int(t.reachable_domains)} reachable`) +
+      cell('URLs', int(t.urls), 'distinct resolved URLs') +
+      cell('Redirected', int(t.redirected_domains), `${int(t.redirected_reachable)} of them reachable`) +
+      cell('Countries', int(t.countries), 'with at least one domain') +
+      cell('In view', `${int(shownDomains)} / ${int(shownUrls)}`, 'domains / URLs after filters');
+  }
+
+  function renderRegistryFilters() {
+    const d = state.registryData;
+    if (!d) return;
+
+    const country = $('#registry-country');
+    if (country && country.options.length <= 1) {
+      const opts = (d.countries || [])
+        .map(
+          (c) =>
+            `<option value="${esc(c.code)}">${esc(c.name)} (${int(c.domains)})</option>`
+        )
+        .join('');
+      country.insertAdjacentHTML('beforeend', opts);
+    }
+
+    const zone = $('#registry-zone');
+    if (zone && zone.options.length <= 1) {
+      const seen = new Map();
+      (d.countries || []).forEach((c) => {
+        if (c.zone && !seen.has(c.zone)) seen.set(c.zone, c.zone_label || c.zone);
+      });
+      const opts = Array.from(seen.entries())
+        .sort((a, b) => a[1].localeCompare(b[1]))
+        .map(([k, label]) => `<option value="${esc(k)}">${esc(label)}</option>`)
+        .join('');
+      zone.insertAdjacentHTML('beforeend', opts);
+    }
   }
 
   function renderRegistry() {
@@ -597,29 +699,43 @@
     const page = rows.slice(start, start + r.size);
 
     body.innerHTML = page
-      .map(
-        (x) =>
+      .map((x) => {
+        const url = x.url
+          ? `<a class="registry-link" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">` +
+            `${esc(x.url.replace(/^https?:\/\//, ''))}</a>` +
+            (x.redirected ? '<span class="registry-redirect" title="Resolved to a different host">&#8599;</span>' : '')
+          : '<span class="muted">no response</span>';
+        const status = x.reachable
+          ? `<span class="pill pill--ok">${x.status == null ? 'ok' : x.status}</span>`
+          : `<span class="pill pill--off" title="${esc(x.reason || '')}">${esc((x.reason || 'offline').slice(0, 22))}</span>`;
+        return (
           '<tr>' +
           `<td><code>${esc(x.domain)}</code></td>` +
-          `<td>${esc(x.entity || '')}</td>` +
-          `<td class="muted">${esc(x.level || '')}</td>` +
-          `<td class="muted">${esc(x.state || '')}</td>` +
-          `<td class="num">${x.reachable ? 'yes' : 'no'}</td>` +
-          `<td class="num">${dec(x.acc_score)}</td>` +
-          `<td class="num">${dec(x.sec_score)}</td>` +
-          `<td class="num">${x.latency_ms == null ? '—' : int(x.latency_ms) + ' ms'}</td>` +
+          `<td class="registry-url">${url}</td>` +
+          `<td class="muted">${esc(x.country_name || x.country || '')}</td>` +
+          `<td class="muted">${esc(x.zone_label || '—')}</td>` +
+          `<td class="num">${status}</td>` +
+          `<td class="num">${dec(x.acc)}</td>` +
+          `<td class="num">${dec(x.sec)}</td>` +
+          `<td class="num">${x.ttfb == null ? '—' : int(x.ttfb) + ' ms'}</td>` +
           '</tr>'
-      )
+        );
+      })
       .join('');
 
     const count = $('#registry-count');
-    if (count) count.textContent = `${int(rows.length)} domains`;
+    if (count) {
+      const urls = new Set(rows.map((x) => x.url).filter(Boolean)).size;
+      count.textContent = `${int(rows.length)} domains · ${int(urls)} URLs`;
+    }
 
     const pager = $('#registry-page');
     if (pager) {
       const pages = Math.max(1, Math.ceil(rows.length / r.size));
       pager.textContent = `Page ${r.page + 1} of ${pages}`;
     }
+
+    renderRegistryTotals();
   }
 
   function wireRegistry() {
@@ -628,19 +744,21 @@
       search.addEventListener('input', () => {
         state.registry.query = search.value;
         state.registry.page = 0;
-        // A search should not be silently narrowed by the status filter.
-        if (search.value) {
-          state.registry.status = 'all';
-          const sel = $('#registry-status');
-          if (sel) sel.value = 'all';
-        }
         renderRegistry();
       });
     }
-    const tier = $('#registry-tier');
-    if (tier) {
-      tier.addEventListener('change', () => {
-        state.registry.tier = tier.value;
+    const country = $('#registry-country');
+    if (country) {
+      country.addEventListener('change', () => {
+        state.registry.country = country.value;
+        state.registry.page = 0;
+        renderRegistry();
+      });
+    }
+    const zone = $('#registry-zone');
+    if (zone) {
+      zone.addEventListener('change', () => {
+        state.registry.zone = zone.value;
         state.registry.page = 0;
         renderRegistry();
       });
@@ -678,11 +796,19 @@
     if (exp) {
       exp.addEventListener('click', () => {
         const rows = filteredRows();
-        const head = ['domain', 'entity', 'level', 'state', 'reachable', 'acc', 'sec', 'latency_ms'];
+        const head = [
+          'domain', 'resolved_url', 'redirected', 'country', 'zone',
+          'probe_region', 'domestic', 'reachable', 'status', 'reason',
+          'accessibility', 'security', 'maturity', 'ttfb_ms', 'architecture',
+        ];
         const csv = [head.join(',')]
           .concat(
             rows.map((x) =>
-              [x.domain, x.entity, x.level, x.state, x.reachable, x.acc_score, x.sec_score, x.latency_ms]
+              [
+                x.domain, x.url, x.redirected, x.country, x.zone,
+                x.probe_region, x.domestic, x.reachable, x.status, x.reason,
+                x.acc, x.sec, x.mat, x.ttfb, x.arch,
+              ]
                 .map((v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`)
                 .join(',')
             )
@@ -795,6 +921,8 @@
     state.live = rows.filter((r) => r.reachable);
     state.global = window.GLOBAL_DATA || null;
     state.world = window.WORLD_DATA || null;
+    state.zones = window.ZONE_DATA || null;
+    state.registryData = window.REGISTRY_DATA || null;
 
     renderBinds();
     renderFindings();
@@ -807,6 +935,8 @@
     renderCoverageTable();
     renderSchemaTable();
     renderWorldMap();
+    renderZoneTable();
+    renderRegistryFilters();
     renderRegistry();
 
     wireTabs();
