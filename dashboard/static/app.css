@@ -2013,6 +2013,7 @@ a:hover {
   color: var(--ink-3);
   line-height: 1.45;
   margin: 0;
+  text-wrap: balance;
 }
 
 .future-badge {
@@ -2276,6 +2277,7 @@ a:hover {
 .world-country {
   stroke: var(--paper);
   stroke-width: 0.4;
+  pointer-events: fill;
   shape-rendering: geometricPrecision;
   transition: fill 160ms ease, opacity 160ms ease;
 }
@@ -2306,11 +2308,10 @@ a:hover {
 .world-legend__item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
+  gap: 8px;
+  font-family: var(--font-ui);
   font-size: var(--fs-micro);
   color: var(--ink-2);
-  letter-spacing: 0.03em;
 }
 
 .world-legend__item b {
@@ -2331,6 +2332,11 @@ a:hover {
 .world-legend__swatch--nearest_available { background: var(--data-2); }
 .world-legend__swatch--unmeasurable { background: var(--paper-3); }
 
+.world-legend__assignment {
+  width: 18px;
+  border-top: 1px dashed var(--oxide);
+}
+
 .world-filters {
   display: flex;
   flex-wrap: wrap;
@@ -2339,10 +2345,9 @@ a:hover {
 }
 
 .world-filter {
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.04em;
-  padding: 5px 10px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  padding: 4px 8px;
   border: 1px solid var(--rule);
   border-radius: 2px;
   background: var(--paper);
@@ -2498,14 +2503,13 @@ a:hover {
   stroke-width: 1.2;
 }
 
-/* Countries the 110m topology does not draw (Singapore, Hong Kong, Macau,
-   Bahrain, Mauritius and other small states) get a centroid marker instead of
-   a polygon, so a measured country is never invisible on the map. */
+/* Small or omitted geometries get a centroid marker; clustered targets are
+   offset with a leader so each remains independently selectable. */
 .world-marker {
   stroke: var(--paper);
   stroke-width: 0.8;
   cursor: pointer;
-  transition: opacity 160ms ease, r 160ms ease;
+  transition: opacity 160ms ease;
 }
 
 .world-marker--operational { fill: var(--data-5); }
@@ -2514,7 +2518,14 @@ a:hover {
 .world-marker--nearest_available { fill: var(--data-2); }
 .world-marker--unmeasurable { fill: var(--paper-3); }
 
-.world-marker:hover { r: 5; stroke: var(--ink); }
+.world-marker-link {
+  stroke: var(--oxide);
+  stroke-width: 0.7;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.world-marker:hover { stroke: var(--oxide); }
 
 .world-marker:focus-visible {
   outline: none;
@@ -2525,7 +2536,7 @@ a:hover {
 .world-marker.is-dimmed { opacity: 0.18; }
 
 .world-marker[aria-pressed='true'] {
-  stroke: var(--ink);
+  stroke: var(--oxide);
   stroke-width: 1.6;
 }
 
@@ -2533,11 +2544,20 @@ a:hover {
    neighbouring polygon drawn later in document order. */
 .world-selected {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--oxide);
   stroke-width: 2.2;
   stroke-linejoin: round;
   pointer-events: none;
   shape-rendering: geometricPrecision;
+}
+
+.world-assignment {
+  fill: none;
+  stroke: var(--oxide);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
 }
 
 @media (prefers-reduced-motion: reduce) {

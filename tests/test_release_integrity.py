@@ -107,16 +107,19 @@ def test_package_vantage_matches_csv():
     csv = read_global()
     live = reachable(csv)
     dom = csv[csv["domestic_probe"].fillna(False).astype(bool)]
+    near = csv[~csv["domestic_probe"].fillna(False).astype(bool)]
     dom_live = reachable(dom)
 
     table = cwo.vantage_comparison()
     assert table.loc["domestic", "domains"] == len(dom)
     assert table.loc["domestic", "reachable"] == len(dom_live)
-    assert table.loc["domestic", "median_ttfb_ms"] == int(
-        dom_live["sub_response_latency_ms"].median()
+    assert table.loc["domestic", "median_ttfb_ms"] == round(
+        float(dom_live["sub_response_latency_ms"].median())
     )
     assert table.loc["nearest", "domains"] == len(csv) - len(dom)
     assert live["probe_country"].nunique() == cwo.describe_release()["countries_reachable"]
+    assert set(dom["probe_country"]) & set(near["probe_country"]) == {"IL"}
+    assert len(set(dom["probe_country"]) | set(near["probe_country"])) == 82
 
 
 def test_sector_classifier_is_shared():
@@ -205,8 +208,9 @@ def test_world_bundle_agrees_with_the_dataset():
 
 
 def test_world_map_covers_every_measured_country():
-    """A measured country must be clickable: a polygon or a centroid marker."""
+    """Every ISO country must have clickable geometry or a centroid marker."""
     import json
+    import pycountry
 
     raw = (REPO / "dashboard" / "static" / "world_map.js").read_text(encoding="utf-8")
     payload = json.loads(raw[raw.index("=") + 1:].rstrip().rstrip(";"))
@@ -214,10 +218,28 @@ def test_world_map_covers_every_measured_country():
     drawn = {c["code"] for c in payload["countries"]}
     marked = {m["code"] for m in payload.get("markers", [])}
 
-    df = read_global()
-    measured = set(df["probe_country"].dropna().unique())
-    missing = measured - drawn - marked
-    assert not missing, f"measured countries with no geometry and no marker: {sorted(missing)}"
+    all_countries = {country.alpha_2 for country in pycountry.countries}
+    missing = all_countries - drawn - marked
+    assert not missing, f"countries with no geometry and no marker: {sorted(missing)}"
+    missing_points = all_countries - set(payload["country_points"])
+    assert missing_points == {"AQ"}
+
+
+def test_world_map_separates_overlapping_markers():
+    """Clustered targets move apart while retaining their geographic anchors."""
+    from scripts.build_world_map import separate_overlapping_markers
+
+    markers = [
+        {"code": "AA", "x": 100.0, "y": 100.0},
+        {"code": "AB", "x": 101.0, "y": 100.0},
+        {"code": "ZZ", "x": 300.0, "y": 300.0},
+    ]
+    placed = {marker["code"]: marker for marker in separate_overlapping_markers(markers)}
+
+    a, b = placed["AA"], placed["AB"]
+    assert a["anchor_x"] == 100.0 and b["anchor_x"] == 101.0
+    assert ((a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2) ** 0.5 >= 8.9
+    assert "anchor_x" not in placed["ZZ"]
 
 
 def test_canonical_release_has_one_row_per_host():

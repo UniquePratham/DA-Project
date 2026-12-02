@@ -3,17 +3,20 @@
 The problem this solves
 -----------------------
 A cloud provider operates in 20 countries, so a domestic probe exists for only
-those. For the other 229, a measurement must come from somewhere else. Choosing
-"the nearest region" per country is defensible but produces 180 different
+those. Of the remaining 229, 228 receive a nearest-probe assignment; the
+remaining country has no supported centroid. Choosing
+"the nearest region" per country is defensible but produces 228 different
 answers, which makes a research paper's base case impossible to state: every
 country has its own probe, its own distance, and its own latency baseline.
 
-This module assigns every country to one of **eight geographic zones** and gives
-each zone **one default probe region**. A country with a domestic region keeps
-it — that is always the better vantage. Every other country is measured from its
-zone's default probe, so the base case is one sentence per zone:
+This module assigns countries with a defined zone to one of **eight geographic
+zones** and gives each zone **one default probe region**. Three uninhabited
+territories remain explicitly unclassified. A country with a domestic region
+keeps it — that is always the better vantage. Every other zoned country is
+assigned to its zone's default probe when it is within the distance cap;
+otherwise it is marked unmeasurable. The base case is one sentence per zone:
 
-    "South Asia is measured from Mumbai (bom)."
+    "South Asia is measured from Delhi NCR (del)."
 
 That is a stated assumption a reader can check, not a per-country accident.
 
@@ -21,9 +24,10 @@ What is a fact and what is a choice
 -----------------------------------
 * **Zone membership is a geographic fact.** India is in South Asia; Brazil is in
   South America. The table below is a lookup, not a measurement.
-* **The default probe per zone is a choice.** It is the region with the largest
-  population of zone members within a distance cap, so the fewest countries are
-  measured from far away. The choice is recorded and can be re-derived.
+* **The default probe per zone is a choice.** Among zone members without a
+  domestic region, it is the region covering the most members within a distance
+  cap, then the one with the lowest mean distance. Domestic members keep their
+  own regions and do not influence this choice.
 * **The distance cap is a choice.** Beyond 6,000 km a latency figure describes
   the path rather than the portal, so a country whose zone default is farther
   than that is marked `unmeasurable` rather than measured badly.
@@ -69,24 +73,23 @@ ZONE_LABELS: dict[Zone, str] = {
 
 #: The default probe region for each zone. Chosen by
 #: ``scripts/verify_zone_defaults.py``: among regions **inside the zone**, the
-#: one that puts the most zone members within the distance cap, then the lowest
-#: mean distance. A probe outside the zone is rejected even when it is closer,
-#: because the zone is the unit of analysis.
+#: one that puts the most non-domestic zone members within the distance cap,
+#: then the lowest mean distance. Domestic members keep their own regions. A
+#: probe outside the zone is rejected even when it is closer.
 #:
-#: Two zones have no region inside them at all — Latin America has only Sao
-#: Paulo and Santiago, and neither covers the Caribbean; East Asia & Pacific is
-#: too wide for any single region. For those the default is the best in-zone
-#: region by coverage, and the countries it cannot reach are marked
-#: unmeasurable rather than measured badly.
+#: Latin America has only Sao Paulo and Santiago, and neither covers the
+#: Caribbean; East Asia & Pacific is too wide for any single region. The
+#: countries a zone default cannot reach are marked unmeasurable rather than
+#: measured badly.
 ZONE_DEFAULT_REGION: dict[Zone, str] = {
-    Zone.NORTH_AMERICA: "yto",       # Toronto: 6/6 members within the cap
-    Zone.LATIN_AMERICA: "scl",       # Santiago: 46/49, the best of two in-zone regions
-    Zone.WESTERN_EUROPE: "cdg",      # Paris: 31/31, lowest mean distance
-    Zone.EASTERN_EUROPE: "waw",      # Warsaw: 29/29, the only in-zone region
-    Zone.MIDDLE_EAST: "tlv",         # Tel Aviv: 15/15, the only in-zone region
-    Zone.AFRICA: "jnb",              # Johannesburg: 50/60, the only in-zone region
-    Zone.SOUTH_ASIA: "del",          # Delhi NCR: 8/8, lowest mean distance
-    Zone.EAST_ASIA_PACIFIC: "itm",   # Osaka: 30/48, the best of six in-zone regions
+    Zone.NORTH_AMERICA: "ewr",       # New Jersey: 3/3 non-domestic members
+    Zone.LATIN_AMERICA: "scl",       # Santiago: 44/47, the best of two in-zone regions
+    Zone.WESTERN_EUROPE: "cdg",      # Paris: 24/24, lowest mean distance
+    Zone.EASTERN_EUROPE: "waw",      # Warsaw: 28/28, the only in-zone region
+    Zone.MIDDLE_EAST: "tlv",         # Tel Aviv: 14/14, the only in-zone region
+    Zone.AFRICA: "jnb",              # Johannesburg: 49/59, the only in-zone region
+    Zone.SOUTH_ASIA: "del",          # Delhi NCR: 7/7, lowest mean distance
+    Zone.EAST_ASIA_PACIFIC: "mel",   # Melbourne: 29/44 non-domestic members within the cap
 }
 
 #: Zone membership for every ISO-3166 alpha-2 code. A geographic fact table.
@@ -190,7 +193,7 @@ class ZoneAssignment:
 
 @dataclass
 class ZoneSelector:
-    """Assigns every country a zone and a default probe.
+    """Assigns a country to a zone and a default probe when available.
 
     Args:
         regions: The available probe regions, each with ``id``, ``country``,

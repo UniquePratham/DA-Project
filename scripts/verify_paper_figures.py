@@ -23,6 +23,7 @@ def main() -> int:
     near = nearest(df)
     dl = reachable(dom)
     nl = reachable(near)
+    cohort_overlap = set(dom["probe_country"]) & set(near["probe_country"])
 
     print(f"rows                 {len(df):,}")
     print(f"countries            {df['probe_country'].nunique()}")
@@ -41,8 +42,10 @@ def main() -> int:
           f"sec {nl['sub_security_headers_score'].mean():5.1f}  "
           f"mat {nl['observatory_maturity_score'].mean():5.1f}  "
           f"ttfb {nl['sub_response_latency_ms'].median():6.0f}")
+    print(f"shared target countries {', '.join(sorted(cohort_overlap)) or 'none'}")
     print()
-    print(f"gap ms               {nl['sub_response_latency_ms'].median() - dl['sub_response_latency_ms'].median():.0f}")
+    print(f"descriptive median TTFB difference ms  "
+          f"{nl['sub_response_latency_ms'].median() - dl['sub_response_latency_ms'].median():.0f}")
     print(f"acc drop             {dl['sub_accessibility_score'].mean() - nl['sub_accessibility_score'].mean():.1f}")
     print(f"sec drop             {dl['sub_security_headers_score'].mean() - nl['sub_security_headers_score'].mean():.1f}")
     print()

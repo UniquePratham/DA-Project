@@ -1,8 +1,8 @@
 """Guards on the zone model and the registry bundle.
 
 The zone model is the paper's base case, so it must be complete and provably
-correct: every country assigned, every default the best in-zone choice, and no
-region silently excluded for want of a coordinate. The registry must report
+correct: every inhabited country assigned, every default the best in-zone
+choice, and no region silently excluded for want of a coordinate. The registry must report
 domains and URLs as separate counts, because 240 domains redirect to a
 different host.
 """
@@ -23,12 +23,12 @@ sys.path.insert(0, str(REPO / "scripts"))
 from global_dataset import read_global, reachable  # noqa: E402
 from services.infrastructure.catalog import load_catalog, regions_from_catalog  # noqa: E402
 from services.infrastructure.vantage import CENTROIDS, REGION_COORDS  # noqa: E402
+from scripts.verify_zone_defaults import score as score_zone_default  # noqa: E402
 from services.infrastructure.zones import (  # noqa: E402
     MAX_ZONE_DISTANCE_KM,
     ZONE_DEFAULT_REGION,
     ZONE_MEMBERS,
     ZoneSelector,
-    haversine_km,
     zone_of,
 )
 
@@ -71,20 +71,22 @@ def test_no_country_is_in_two_zones():
 
 
 def test_zone_default_is_the_best_in_zone_choice():
-    """The declared default must maximise in-zone coverage, then minimise distance."""
+    """The default is scored only on countries that actually use it."""
     regions = regions_from_catalog(load_catalog())
     available = [r for r in regions if r.id in REGION_COORDS]
+    domestic_countries = {r.country for r in available}
 
     for zone, members in ZONE_MEMBERS.items():
+        targets = [c for c in members if c not in domestic_countries]
         in_zone = [r for r in available if r.country in members]
         if not in_zone:
             continue
 
         scored = []
         for r in in_zone:
-            ds = [haversine_km(CENTROIDS[c], REGION_COORDS[r.id]) for c in members if c in CENTROIDS]
-            within = sum(1 for d in ds if d <= MAX_ZONE_DISTANCE_KM)
-            scored.append((within, -sum(ds) / len(ds), r.id))
+            result = score_zone_default(r, targets)
+            assert result is not None
+            scored.append((result[0], -result[1], r.id))
         scored.sort(reverse=True)
 
         assert scored[0][2] == ZONE_DEFAULT_REGION[zone], (

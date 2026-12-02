@@ -1,4 +1,4 @@
-"""Build the world map geometry for the Future view.
+"""Build the world map geometry for the World view.
 
 Source: Natural Earth 110m country boundaries, distributed as TopoJSON by the
 `world-atlas` package (public domain). The topology is decoded to plain SVG
@@ -13,6 +13,8 @@ by a hand-maintained list.
 from __future__ import annotations
 
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
@@ -69,36 +71,74 @@ def project(lon: float, lat: float) -> tuple[float, float]:
 
 
 def unwrap_ring(points: list[tuple[float, float]]) -> list[list[tuple[float, float]]]:
-    """Split a ring at the antimeridian so it does not wrap across the map.
+    """Split a ring at the antimeridian, returning pieces inside [-180, 180].
 
     A polygon that crosses 180 degrees (Russia, Fiji, Antarctica) has a jump of
     roughly 360 degrees between consecutive vertices. Drawn naively, that jump
     becomes a horizontal band straight across the map.
 
-    The fix is to detect the jump, cut the ring there, and emit each piece as a
-    separate subpath. A piece that ends at the antimeridian is closed along the
-    edge so the fill does not leak.
+    The fix has three steps:
+
+    1. **Unwrap** the longitudes into a continuous space, so consecutive points
+       never differ by more than 180 degrees. Fiji becomes 175..185 rather than
+       175..-175.
+    2. **Split** the ring wherever it crosses an odd multiple of 180.
+    3. **Shift** each piece back into [-180, 180] by a whole number of turns, so
+       the piece east of the antimeridian is drawn at the left edge of the map.
+
+    The previous version closed the final piece back to the *original* first
+    point, which could be on the far side of the map and produced exactly the
+    band it was meant to prevent.
     """
     if len(points) < 3:
         return [points]
 
+    # 1. Unwrap.
+    lons = [points[0][0]]
+    for lon, _ in points[1:]:
+        prev = lons[-1]
+        while lon - prev > 180.0:
+            lon -= 360.0
+        while lon - prev < -180.0:
+            lon += 360.0
+        lons.append(lon)
+    lats = [p[1] for p in points]
+
+    # 2. Split at every crossing of an odd multiple of 180.
     pieces: list[list[tuple[float, float]]] = []
-    current: list[tuple[float, float]] = [points[0]]
+    current: list[tuple[float, float]] = [(lons[0], lats[0])]
 
-    for prev, cur in zip(points, points[1:]):
-        if abs(cur[0] - prev[0]) > 180.0:
-            # The ring crosses the antimeridian here. Close the current piece at
-            # the edge it reached, then start a new piece at the opposite edge.
-            edge = 180.0 if cur[0] < prev[0] else -180.0
-            current.append((edge, prev[1]))
+    for i in range(1, len(points)):
+        a, b = lons[i - 1], lons[i]
+        lo, hi = (a, b) if a <= b else (b, a)
+        # The first boundary strictly inside (lo, hi), if any.
+        k = math.floor((lo + 180.0) / 360.0)
+        boundary = -180.0 + 360.0 * (k + 1)
+        if lo < boundary < hi and b != a:
+            t = (boundary - a) / (b - a)
+            lat_at = lats[i - 1] + t * (lats[i] - lats[i - 1])
+            current.append((boundary, lat_at))
             pieces.append(current)
-            current = [(-edge, cur[1]), cur]
-        else:
-            current.append(cur)
+            current = [(boundary, lat_at)]
+        current.append((b, lats[i]))
 
-    current.append(points[0])
+    # Close the final piece on its own first point, not the ring's original one.
+    current.append(current[0])
     pieces.append(current)
-    return [p for p in pieces if len(p) >= 3]
+
+    # 3. Shift each piece into [-180, 180].
+    out: list[list[tuple[float, float]]] = []
+    for piece in pieces:
+        if len(piece) < 3:
+            continue
+        mean = sum(p[0] for p in piece) / len(piece)
+        shift = 0.0
+        while mean + shift >= 180.0:
+            shift -= 360.0
+        while mean + shift < -180.0:
+            shift += 360.0
+        out.append([(min(180.0, max(-180.0, lon + shift)), lat) for lon, lat in piece])
+    return out
 
 
 def ring_to_path(points: list[tuple[float, float]]) -> str:
@@ -129,8 +169,8 @@ def markers_for_missing(codes: set[str]) -> list[dict]:
 
     Natural Earth 110m omits small states and city-states entirely: Singapore,
     Hong Kong, Macau, Bahrain and Mauritius have no polygon at this scale. They
-    are still measured countries, so dropping them from the map would hide real
-    data. Each gets a small circle at its centroid instead.
+    are still in the country inventory, so dropping them from the map would hide
+    coverage. Each gets a small circle at its centroid instead.
     """
     from services.infrastructure.vantage import CENTROIDS
 
@@ -145,10 +185,94 @@ def markers_for_missing(codes: set[str]) -> list[dict]:
     return out
 
 
+#: Tiny projected polygons can be visible but have no reliably clickable CSS
+#: pixel interior. Give them a marker as well as their true boundary.
+MIN_CLICKABLE_AREA_PX2 = 10.0
+
+
+def polygon_area(d: str) -> float:
+    """Approximate the area of an SVG path in square user units.
+
+    Uses the shoelace formula over each subpath's vertices. Good enough to
+    classify a country as "too small to click"; it is not a cartographic area.
+    """
+    total = 0.0
+    for sub in d.split("M"):
+        if not sub.strip():
+            continue
+        nums = [float(n) for n in re.findall(r"-?\d+\.?\d*", sub)]
+        xs, ys = nums[0::2], nums[1::2]
+        if len(xs) < 3:
+            continue
+        s = 0.0
+        for i in range(len(xs)):
+            j = (i + 1) % len(xs)
+            s += xs[i] * ys[j] - xs[j] * ys[i]
+        total += abs(s) / 2.0
+    return total
+
+
+def markers_for_small(countries: list[dict]) -> list[dict]:
+    """Markers for countries whose polygon is too small to click reliably."""
+    from services.infrastructure.vantage import CENTROIDS
+
+    out = []
+    for c in countries:
+        if polygon_area(c["d"]) >= MIN_CLICKABLE_AREA_PX2:
+            continue
+        centroid = CENTROIDS.get(c["code"])
+        if not centroid:
+            continue
+        lat, lon = centroid
+        x, y = project(lon, lat)
+        out.append({"code": c["code"], "x": round(x, 1), "y": round(y, 1)})
+    return out
+
+
+def separate_overlapping_markers(markers: list[dict], min_distance: float = 9.0) -> list[dict]:
+    """Fan out tightly clustered small-country markers with geographic leaders.
+
+    The leader retains the true centroid; only the click target moves. Without
+    this, several Caribbean and European territories share the same few screen
+    pixels and the topmost marker makes the others impossible to select.
+    """
+    remaining = set(range(len(markers)))
+    while remaining:
+        seed = remaining.pop()
+        group = {seed}
+        frontier = [seed]
+        while frontier:
+            current = frontier.pop()
+            x, y = markers[current]["x"], markers[current]["y"]
+            neighbours = {
+                idx
+                for idx in remaining
+                if math.hypot(markers[idx]["x"] - x, markers[idx]["y"] - y) < min_distance
+            }
+            remaining.difference_update(neighbours)
+            group.update(neighbours)
+            frontier.extend(neighbours)
+        if len(group) < 2:
+            continue
+
+        ordered = sorted(group, key=lambda idx: markers[idx]["code"])
+        center_x = sum(markers[idx]["x"] for idx in ordered) / len(ordered)
+        center_y = sum(markers[idx]["y"] for idx in ordered) / len(ordered)
+        radius = min_distance / (2 * math.sin(math.pi / len(ordered)))
+        for pos, idx in enumerate(ordered):
+            marker = markers[idx]
+            marker["anchor_x"], marker["anchor_y"] = marker["x"], marker["y"]
+            angle = -math.pi / 2 + (2 * math.pi * pos) / len(ordered)
+            marker["x"] = round(center_x + radius * math.cos(angle), 1)
+            marker["y"] = round(center_y + radius * math.sin(angle), 1)
+    return markers
+
+
 def main() -> int:
     topology = json.loads(TOPO.read_text(encoding="utf-8"))
     arcs = decode_arcs(topology)
     num2a2 = numeric_to_alpha2()
+    from services.infrastructure.vantage import CENTROIDS, REGION_COORDS
 
     countries = []
     for geom in topology["objects"]["countries"]["geometries"]:
@@ -186,11 +310,27 @@ def main() -> int:
             }
         )
 
-    countries.sort(key=lambda c: c["code"])
+    # Draw order decides the hit test: the last element painted wins. Sort by
+    # area descending so the smallest countries paint last and are selectable
+    # even when they sit inside a larger neighbour. Israel and Palestine overlap
+    # at 110m; painting Palestine last makes it clickable while Israel keeps the
+    # rest of its own area.
+    for c in countries:
+        c["area"] = polygon_area(c["d"])
+    countries.sort(key=lambda c: (-c["area"], c["code"]))
 
     drawn = {c["code"] for c in countries}
     wanted = {c.alpha_2 for c in pycountry.countries}
     markers = markers_for_missing(wanted - drawn)
+    # A country with a polygon but no clickable area also gets a marker, so it
+    # can always be selected. Deduplicate by code.
+    seen = {m["code"] for m in markers}
+    for m in markers_for_small(countries):
+        if m["code"] not in seen:
+            markers.append(m)
+            seen.add(m["code"])
+    markers.sort(key=lambda m: m["code"])
+    markers = separate_overlapping_markers(markers)
 
     payload = {
         "width": WIDTH,
@@ -199,6 +339,14 @@ def main() -> int:
         "source": "Natural Earth 110m via world-atlas (public domain)",
         "countries": countries,
         "markers": markers,
+        "country_points": {
+            code: {"x": round(project(lon, lat)[0], 1), "y": round(project(lon, lat)[1], 1)}
+            for code, (lat, lon) in CENTROIDS.items()
+        },
+        "probe_points": {
+            region: {"x": round(project(lon, lat)[0], 1), "y": round(project(lon, lat)[1], 1)}
+            for region, (lat, lon) in REGION_COORDS.items()
+        },
     }
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

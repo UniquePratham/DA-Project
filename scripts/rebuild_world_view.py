@@ -1,8 +1,8 @@
-"""Replace the India atlas with a global world view.
+"""Rebuild the global world view in the dashboard.
 
 The World tab becomes the primary geographic view: a world map coloured by
-vantage class, a country dossier, and a full country ranking. India becomes one
-row in that ranking rather than the subject of the page.
+vantage class, a country dossier, regional probe defaults, and a full country
+ranking. Measured results remain distinct from candidate probe assignments.
 """
 
 from __future__ import annotations
@@ -17,18 +17,18 @@ WORLD_VIEW = '''    <!-- =======================================================
       <div class="section" style="border-top:0; padding-top:0">
         <div class="section__head">
           <h2 class="section__title">World coverage</h2>
-          <span class="section__note">249 countries &middot; 81 measured</span>
+          <span class="section__note">249 countries &middot; 82 measured</span>
         </div>
         <p class="section__lede">
-          Every country is classified by the vantage point that measured it. A
-          <b>domestic</b> probe sits inside the country and describes what a citizen sees. A
-          <b>nearest</b> probe sits in the closest available region and describes what a foreign
-          client sees. The two are never conflated.
+          Every country is classified by its best available vantage; the map distinguishes measured
+          results from candidate assignments. A <b>domestic</b> probe sits inside the country. A
+          <b>nearest</b> probe sits in another country and describes a foreign vantage. The two are
+          never conflated.
         </p>
       </div>
 
       <div class="world-wrap">
-        <svg class="world-map" id="world-map" viewBox="0 0 1000 500" role="img"
+        <svg class="world-map" id="world-map" viewBox="0 0 1000 500" role="group"
              aria-label="World map of measurement coverage by vantage class"></svg>
         <div class="world-legend" id="world-legend"></div>
       </div>
@@ -89,12 +89,42 @@ WORLD_VIEW = '''    <!-- =======================================================
               <tbody></tbody>
             </table>
           </div>
-          <p class="future-note">
-            A portal measured from both inside and outside its country answers how much of its measured
-            quality is the portal and how much is the path to it. That comparison is the contribution.
+          <p class="section__lede">
+            Coverage class describes probe availability, not measurement completeness. Candidate
+            assignments are not observed results; use the country and row-level data for claims.
           </p>
         </div>
       </div>
+
+      <section class="section" style="margin-top: var(--s6)">
+        <div class="section__head">
+          <h2 class="section__title">Zone base cases</h2>
+          <span class="section__note">Eight geographic defaults</span>
+        </div>
+        <p class="section__lede">
+          These regional defaults provide a reproducible baseline for countries without a domestic
+          probe region. Each default is an in-zone region selected to maximize the number of
+          non-domestic zone members within 6,000 km. This is a probe-assignment rule, not evidence
+          that every assigned country was measured. Three uninhabited territories remain outside
+          the zone classification.
+        </p>
+        <div class="ledger-scroll">
+          <table class="ledger" id="zone-table">
+            <thead>
+              <tr>
+                <th scope="col">Zone</th>
+                <th scope="col">Default probe</th>
+                <th scope="col" style="text-align:right">Countries</th>
+                <th scope="col" style="text-align:right">Domestic</th>
+                <th scope="col" style="text-align:right">Measurable</th>
+                <th scope="col" style="text-align:right">Unmeasurable</th>
+                <th scope="col" style="text-align:right">Max distance</th>
+              </tr>
+            </thead>
+            <tbody id="zone-table-body"></tbody>
+          </table>
+        </div>
+      </section>
 
       <section class="section" style="margin-top: var(--s6)">
         <div class="section__head">
@@ -107,6 +137,7 @@ WORLD_VIEW = '''    <!-- =======================================================
               <tr>
                 <th scope="col" style="width:3rem">#</th>
                 <th scope="col">Country</th>
+                <th scope="col">Zone</th>
                 <th scope="col">Vantage</th>
                 <th scope="col" style="text-align:right">Domains</th>
                 <th scope="col" style="text-align:right">Reachable</th>
@@ -123,22 +154,27 @@ WORLD_VIEW = '''    <!-- =======================================================
 
 '''
 
+REGISTRY_MARKER = "    <!-- ========================================================= 03 REGISTRY -->"
+
 
 def main() -> int:
     html = INDEX.read_text(encoding="utf-8")
 
-    start = html.find("    <!-- =========================================================== 02 ATLAS -->")
+    start_marker = "    <!-- =========================================================== 02 WORLD -->"
+    start = html.find(start_marker)
     if start < 0:
         start = html.find('    <section class="view" id="view-world"')
-    end = html.find("    <!-- ========================================================== 03 LEDGER -->")
-    if end < 0:
-        end = html.find('    <section class="view" id="view-registry"')
+    end = html.find(REGISTRY_MARKER, start)
+    has_registry_marker = end >= 0
+    if not has_registry_marker:
+        end = html.find('    <section class="view" id="view-registry"', start)
 
     if start < 0 or end < 0:
         print("could not locate the world view boundaries")
         return 1
 
-    html = html[:start] + WORLD_VIEW + html[end:]
+    registry_marker = "" if has_registry_marker else REGISTRY_MARKER + "\n"
+    html = html[:start] + WORLD_VIEW + registry_marker + html[end:]
     INDEX.write_text(html, encoding="utf-8")
     print("world view rebuilt")
     return 0

@@ -11,7 +11,7 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[c]));
 
-  const int = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toLocaleString('en-US'));
+  const int = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Math.round(Number(v)).toLocaleString('en-US'));
   const dec = (v, d) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(d == null ? 1 : d));
 
   const mean = (xs) => {
@@ -106,8 +106,8 @@
 
     if (dom && near) {
       items.push({
-        h: 'Distance costs more than the portal does',
-        p: `The same kind of portal measured from inside its country answers in ${int(dom.median_ttfb_ms)} ms; from the nearest foreign region, ${int(near.median_ttfb_ms)} ms. That ${int(near.median_ttfb_ms - dom.median_ttfb_ms)} ms gap is the path, not the portal.`,
+        h: 'Observed TTFB differs across vantage cohorts',
+        p: `Median TTFB is ${int(dom.median_ttfb_ms)} ms for domestic rows and ${int(near.median_ttfb_ms)} ms for nearest-probe rows, a descriptive difference of ${int(near.median_ttfb_ms - dom.median_ttfb_ms)} ms. Only Israel appears in both cohorts, so this does not isolate a distance effect.`,
       });
     }
 
@@ -170,9 +170,9 @@
     if (!body || !w) return;
     const vc = w.vantage_counts || {};
     const rows = [
-      ['domestic', vc.domestic || 0, 'Probe inside the country. Describes what a citizen sees.'],
-      ['nearest', vc.nearest || 0, 'Probe in the closest region, in another country. Describes a foreign client.'],
-      ['unmeasurable', vc.unmeasurable || 0, 'Nearest region over 6,000 km away. A latency figure would describe the path.'],
+      ['domestic', vc.domestic || 0, 'A domestic probe region is available; check row-level measurements before interpreting results.'],
+      ['nearest', vc.nearest || 0, 'No domestic region; assigned to a nearby foreign probe.'],
+      ['unmeasurable', vc.unmeasurable || 0, 'No valid centroid or nearest-probe assignment is available.'],
     ];
     body.innerHTML = rows
       .map(
@@ -314,9 +314,15 @@
     // focus and re-add listeners; instead the paths persist and only their
     // classes change.
     if (!svg.dataset.built) {
+      // Draw order matters for hit-testing: the last element painted wins.
+      // Countries first, then the probe assignment, markers, and selection.
       const markers = (map.markers || [])
         .map(
           (m) =>
+            (m.anchor_x == null
+              ? ''
+              : `<line class="world-marker-link" x1="${m.anchor_x}" y1="${m.anchor_y}" ` +
+                `x2="${m.x}" y2="${m.y}" aria-hidden="true"></line>`) +
             `<circle class="world-marker world-marker--${esc(statusOf(m.code))}" ` +
             `cx="${m.x}" cy="${m.y}" r="3.4" data-code="${esc(m.code)}" ` +
             `tabindex="0" role="button" ` +
@@ -330,11 +336,13 @@
             const status = statusOf(c.code);
             return (
               `<path class="world-country world-country--${esc(status)}" d="${c.d}" ` +
-              `data-code="${esc(c.code)}" tabindex="0" role="button" ` +
+              `data-code="${esc(c.code)}" data-area="${c.area == null ? 0 : c.area}" ` +
+              `tabindex="0" role="button" ` +
               `aria-label="${esc(c.name)}: ${esc(STATUS_LABEL[status] || status)}"></path>`
             );
           })
           .join('') +
+        '<path class="world-assignment" d="" aria-hidden="true"></path>' +
         markers +
         '<path class="world-selected" d="" aria-hidden="true"></path>';
       svg.dataset.built = '1';
@@ -369,7 +377,9 @@
           `<span class="world-legend__swatch world-legend__swatch--${s}"></span>` +
           `${esc(STATUS_LABEL[s])} <b>${int(counts[s] || 0)}</b></span>`
       )
-      .join('');
+      .join('') +
+      `<span class="world-legend__item"><span class="world-legend__assignment"></span>` +
+      `Dashed line: assigned probe, not a network route</span>`;
   }
 
   function renderFilters() {
@@ -402,16 +412,21 @@
     if (!svg) return;
     mapWired = true;
 
-    const target = (event) => event.target.closest('.world-country, .world-marker');
+    const target = (event) => {
+      const el = event.target instanceof Element
+        ? event.target.closest('.world-marker, .world-country')
+        : null;
+      return el && el.dataset.code ? el : null;
+    };
 
     // One delegated listener for the life of the page.
     svg.addEventListener('click', (event) => {
       const el = target(event);
-      if (el && el.dataset.code) selectCountry(el.dataset.code);
+      if (el) selectCountry(el.dataset.code);
     });
 
     svg.addEventListener('keydown', (event) => {
-      const el = target(event);
+      const el = event.target.closest('.world-country, .world-marker');
       if (!el || !el.dataset.code) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
@@ -442,9 +457,22 @@
     const svg = $('#world-map');
     if (!svg) return;
     const outline = $('.world-selected', svg);
+    const assignment = $('.world-assignment', svg);
+    const selectedCountry = state.selectedCountry ? countryByCode(state.selectedCountry) : null;
     const selected = state.selectedCountry
       ? $(`.world-country[data-code="${state.selectedCountry}"]`, svg)
       : null;
+    const map = window.WORLD_MAP;
+    const countryPoint = map.country_points?.[state.selectedCountry];
+    const probePoint = map.probe_points?.[selectedCountry?.probe_region];
+    if (assignment) {
+      assignment.setAttribute(
+        'd',
+        countryPoint && probePoint
+          ? `M${probePoint.x} ${probePoint.y}L${countryPoint.x} ${countryPoint.y}`
+          : ''
+      );
+    }
     if (outline) {
       outline.setAttribute('d', selected ? selected.getAttribute('d') : '');
     }
@@ -498,9 +526,9 @@
     if (!body || !w) return;
     const vc = w.vantage_counts || {};
     const rows = [
-      ['domestic', vc.domestic || 0, 'Probe inside the country. Describes what a citizen sees.'],
-      ['nearest', vc.nearest || 0, 'Probe in the closest region, in another country. Describes a foreign client.'],
-      ['unmeasurable', vc.unmeasurable || 0, 'Nearest region over 6,000 km away. A latency figure would describe the path.'],
+      ['domestic', vc.domestic || 0, 'A domestic probe region is available; check row-level measurements before interpreting results.'],
+      ['nearest', vc.nearest || 0, 'No domestic region; assigned to a nearby foreign probe.'],
+      ['unmeasurable', vc.unmeasurable || 0, 'No valid centroid or nearest-probe assignment is available.'],
     ];
     body.innerHTML = rows
       .map(

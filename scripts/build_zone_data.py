@@ -1,6 +1,6 @@
 """Build the zone bundle: every country's zone, default probe and distance.
 
-This is the base case the research paper states. Instead of 180 per-country
+This is the base case the research paper states. Instead of per-country
 probe choices, there are eight zones, each with one default probe. A reader can
 check the assumption in one table.
 

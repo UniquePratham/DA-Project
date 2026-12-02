@@ -241,14 +241,14 @@ a { color: #111; text-decoration: none; }
 <section class="abstract"><h2>Abstract</h2>
 <p>Government services have moved online almost everywhere, but the quality of the websites delivering them is rarely measured outside a handful of rich countries. Existing studies look at small samples, and the ones that crawl from abroad run into perimeter filters that make live sites look dead.</p>
 <p>This paper reports a cross-country measurement of public-sector web infrastructure. We assembled a registry of <strong>93,365 government and public-sector domains across 93 countries</strong> from auditable sources: Certificate Transparency logs, official agency directories, ministry indexes, and sector-targeted certificate queries. We measured <strong>2,011 domains across 82 countries</strong>, using a deterministic tool for each dimension: a DOM-signal accessibility index, a wall-clock timer for latency, the OWASP directive set for security headers, a real TLS handshake, and a headless-Chromium render for mobile behaviour.</p>
-<p>The central methodological problem is that a cloud provider operates in only 20 countries. A domestic probe is therefore impossible in most of the world. Rather than exclude those countries or pretend a foreign probe is domestic, we classify every measurement by its <strong>vantage point</strong>:</p>
+<p>The central methodological problem is that a cloud provider operates in only 20 countries. A domestic probe is therefore unavailable in most of the world. Rather than exclude those countries or pretend a foreign probe is domestic, we classify every measurement by its <strong>vantage point</strong>:</p>
 <ul>
-<li><strong>domestic</strong> (19 countries, 1,360 domains) — the probe sits inside the country and describes what a citizen sees;</li>
-<li><strong>nearest</strong> (64 countries, 651 domains) — the probe sits in the closest available region, in another country, and describes what a foreign client sees;</li>
-<li><strong>unmeasurable</strong> (50 countries) — the nearest region is more than 6,000 km away, so a latency figure would describe the path rather than the portal.</li>
+<li><strong>domestic</strong> (19 measured countries, 1,360 domains) — the probe sits inside the country;</li>
+<li><strong>nearest</strong> (64 measured countries, 651 domains) — the probe sits in the closest available region, in another country, and describes a foreign vantage;</li>
+<li><strong>unmeasurable</strong> (1 country) — no supported centroid is available for a probe assignment.</li>
 </ul>
-<p>This distinction produces the paper's main result. The same kind of portal answers in <strong>479 ms</strong> from inside its country and <strong>1,156 ms</strong> from the nearest foreign region. The <strong>677 ms gap is the cost of distance, not a difference in the portals.</strong> Accessibility falls from 87.0 to 84.0 and security from 44.2 to 33.2 across the same split, consistent with foreign clients receiving a degraded or blocked response.</p>
-<p>To make the base case statable rather than a per-country accident, every country is assigned to one of <strong>eight geographic zones</strong>, each with <strong>one default probe</strong> chosen as the in-zone region that covers the most members. A reader can check the assumption in one table instead of 180.</p>
+<p>The released rows comprise 1,360 domestic measurements across 19 target countries and 651 nearest-probe measurements across 64 target countries; only Israel appears in both groups, giving 82 unique measured target countries. Median TTFB is <strong>479 ms</strong> in the domestic cohort and <strong>1,156 ms</strong> in the nearest-probe cohort, a <strong>677 ms descriptive difference</strong>. Because the cohorts are not matched across countries and overlap in only one country, the difference cannot isolate distance from country or site composition. Accessibility (87.0 vs. 84.0) and security (44.2 vs. 33.2) are likewise descriptive cohort averages, not evidence that foreign access caused lower scores.</p>
+<p>To make the base case statable rather than a per-country accident, each country with a defined zone is assigned to one of <strong>eight geographic zones</strong>, each with <strong>one default probe</strong> chosen as the in-zone region that covers the most non-domestic members. The three uninhabited territories without a zone remain explicitly unclassified. A reader can check the assumption in one table instead of 228 nearest-probe assignments.</p>
 <p>A domain is not a URL. Of 573 reachable domains, <strong>240 resolve to a different host</strong>, so the 573 domains correspond to <strong>564 distinct URLs</strong>. We report both counts, because a reachability rate on domains and a rate on URLs answer different questions.</p>
 <p>Three further findings hold across the measured population. Transport encryption is effectively universal at <strong>99.8%</strong>, but header hardening averages only <strong>44.2 of 100</strong> on domestic probes. <strong>Education is the weakest sector on security</strong> at 26.6 across 420 domains, the largest single-sector deficit in the study. And <strong>76 domains were disallowed by robots.txt</strong> while <strong>46 were refused by a bot filter</strong>, both recorded as distinct outcomes rather than as failures.</p>
 <p>We release the dataset, the crawler, the discovery scripts, the zone model and the vantage model so every figure can be recomputed from the raw responses.</p>
@@ -262,8 +262,8 @@ a { color: #111; text-decoration: none; }
 <ul>
 <li><strong>A registry that can be audited.</strong> 93,365 domains across 93 countries, each traceable to a Certificate Transparency record, an official directory, or a ministry index. No hostname was guessed from a naming pattern.</li>
 <li><strong>A vantage model that makes the constraint explicit.</strong> Rather than exclude countries where a domestic probe is impossible, we measure them from the nearest region and label the row. The label is enforced in code, not asserted in prose.</li>
-<li><strong>A zone base case.</strong> Eight geographic zones, one default probe each, chosen as the in-zone region that covers the most members. The assumption is one line per zone instead of 180 per-country choices, and a script proves each default is the best in-zone choice.</li>
-<li><strong>The vantage finding.</strong> Measuring the same population from inside and outside its countries isolates the cost of distance from the quality of the portal.</li>
+<li><strong>A zone base case.</strong> Eight geographic zones, one default probe each, chosen as the in-zone region that covers the most non-domestic members. The assumption is one line per zone instead of 228 nearest-probe assignments, and a script proves each default is the best in-zone choice.</li>
+<li><strong>A provenance-aware vantage comparison.</strong> Every row records whether the probe was domestic or nearest-probe. Aggregate differences are reported descriptively; this release does not identify a causal distance effect.</li>
 <li><strong>Domains and URLs reported separately.</strong> 573 reachable domains resolve to 564 distinct URLs, because 240 redirect to a different host. A reachability rate on one is not a rate on the other.</li>
 <li><strong>A reproducible artefact.</strong> The dataset ships as Parquet, CSV and JSON under CC-BY-4.0, with a Python package, a CLI and a public dashboard.</li>
 <li><strong>A canonical release, not a raw log.</strong> The measurement log is append-only and contains duplicate hosts and empty-body responses. The release deduplicates to one row per host and refuses to score a document too small to audit. Both defects are documented in Section IV-F rather than silently corrected.</li>
@@ -444,29 +444,29 @@ $$</p>
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>domestic</strong></td>
-<td style="text-align: right;">19</td>
-<td style="text-align: left;">Probe inside the country. Describes what a citizen sees.</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: left;">A domestic region exists; 19 countries have domestic measurements in this release.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>nearest</strong></td>
-<td style="text-align: right;">180</td>
-<td style="text-align: left;">Probe in the closest region, in another country. Describes a foreign client.</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: left;">No domestic region; assigned to a nearby foreign probe.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>unmeasurable</strong></td>
-<td style="text-align: right;">50</td>
-<td style="text-align: left;">Nearest region over 6,000 km away. A latency figure would describe the path.</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">No supported centroid is available for a probe assignment.</td>
 </tr>
 </tbody>
 </table>
-<p>Of the 180 countries classified <code>nearest</code>, 64 were actually measured in this release; the remaining 116 are classified and ready but not yet probed.</p>
+<p>Of the 228 nearest-only countries, 63 are measured in this release and 165 have a candidate assignment but no measurement yet. Israel also has nearest-probe rows, but is counted in the domestic country classification; therefore the measured nearest-probe cohort spans 64 target countries. Only Israel occurs in both measured cohorts.</p>
 <p>The rule is enforced structurally: a row is marked <code>domestic_probe = true</code> only when the probe's region country equals the target country. A foreign probe can never be presented as domestic.</p>
 <h3>D. The zone base case</h3>
-<p>Choosing "the nearest region" per country is defensible but produces 180 different probe choices, which makes a base case impossible to state: every country has its own probe, its own distance and its own latency baseline. We therefore assign every country to one of <strong>eight geographic zones</strong> and give each zone <strong>one default probe</strong>.</p>
+<p>Choosing "the nearest region" per country is defensible but produces 228 different probe choices, which makes a base case impossible to state: every country has its own probe, its own distance and its own latency baseline. We therefore assign each country with a defined zone to one of <strong>eight geographic zones</strong> and give each zone <strong>one default probe</strong>; three uninhabited territories remain explicitly unclassified.</p>
 <p>The rule has two parts, and they are different in kind:</p>
 <ol>
 <li><strong>Zone membership is a geographic fact.</strong> India is in South Asia; Brazil is in South America. The table is a lookup, not a measurement.</li>
-<li><strong>The default probe is a choice.</strong> Among regions <em>inside the zone</em>, it is the one that puts the most zone members within the 6,000 km cap, then the lowest mean distance. A probe outside the zone is rejected even when it is closer, because the zone is the unit of analysis: a Middle East country measured from Mumbai is not a Middle East vantage.</li>
+<li><strong>The default probe is a choice.</strong> Among regions <em>inside the zone</em>, it is the one that puts the most non-domestic zone members within the 6,000 km cap, then the lowest mean distance for those members. Countries with domestic regions keep them and do not influence this choice. A probe outside the zone is rejected even when it is closer, because the zone is the unit of analysis: a Middle East country measured from Mumbai is not a Middle East vantage.</li>
 </ol>
 <table>
 <thead>
@@ -483,12 +483,12 @@ $$</p>
 <tbody>
 <tr>
 <td style="text-align: left;">North America</td>
-<td style="text-align: left;"><code>yto</code> Toronto</td>
+<td style="text-align: left;"><code>ewr</code> New Jersey</td>
 <td style="text-align: right;">6</td>
 <td style="text-align: right;">3</td>
 <td style="text-align: right;">6</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">3,773 km</td>
+<td style="text-align: right;">3,949 km</td>
 </tr>
 <tr>
 <td style="text-align: left;">Latin America</td>
@@ -546,16 +546,25 @@ $$</p>
 </tr>
 <tr>
 <td style="text-align: left;">East Asia &amp; Pacific</td>
-<td style="text-align: left;"><code>itm</code> Osaka</td>
+<td style="text-align: left;"><code>mel</code> Melbourne</td>
 <td style="text-align: right;">48</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">31</td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;">11,939 km</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">10,138 km</td>
+</tr>
+<tr>
+<td style="text-align: left;">Unclassified</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">—</td>
 </tr>
 </tbody>
 </table>
-<p>Three zones cannot be covered by one probe. <strong>Africa</strong> has one region for 60 countries, and 10 members are more than 6,000 km from Johannesburg. <strong>East Asia &amp; Pacific</strong> spans 11,939 km, from Mongolia to Samoa, so 17 members are out of reach. <strong>Latin America</strong> has only two regions, and neither covers the Caribbean. Those countries are marked <code>unmeasurable</code> rather than measured badly, which is the honest outcome: a latency figure from 7,000 km describes the ocean cable, not the portal.</p>
+<p>Three zones cannot be covered by one probe. <strong>Africa</strong> has one region for 60 countries, and 10 members are more than 6,000 km from Johannesburg. <strong>East Asia &amp; Pacific</strong> has 15 members beyond the cap; Mongolia is farthest from Melbourne at 10,138 km. <strong>Latin America</strong> has only two regions, and neither covers the Caribbean. Those countries are marked <code>unmeasurable</code> rather than measured badly, which is the honest outcome: a latency figure from several thousand kilometres describes the path, not the portal.</p>
 <p>The base case is therefore one sentence per zone — <em>"South Asia is measured from Delhi NCR"</em> — and a reader can check it against the table. <code>scripts/verify_zone_defaults.py</code> proves each default is the best in-zone choice by coverage, and fails if a region in the catalogue has no coordinate (which is how Tel Aviv was once silently excluded, leaving the Middle East with no in-zone probe at all).</p>
 <h3>E. Domains and URLs are different populations</h3>
 <p>A domain is not a URL. Of 573 reachable domains, <strong>240 resolve to a different host</strong>: <code>abs.gov.au</code> to <code>www.abs.gov.au</code>, <code>aap.gov.md</code> to <code>inamp.gov.md</code>, <code>algoritme.overheid.nl</code> to <code>algoritmes.overheid.nl</code>. Nine domains resolve to a single parked page. The 573 reachable domains therefore correspond to <strong>564 distinct URLs</strong>, and the two counts answer different questions:</p>
@@ -573,7 +582,7 @@ $$</p>
 <h2>V. Findings</h2>
 <p>The dataset contains <strong>2,011 measured domains across 82 countries</strong>, of which <strong>573 (28.5%)</strong> responded.</p>
 <h3>A. The vantage finding</h3>
-<p>This is the paper's main result. The same measurement, taken from two vantage points:</p>
+<p>This is a descriptive comparison of the two measured vantage cohorts:</p>
 <table>
 <thead>
 <tr>
@@ -607,8 +616,8 @@ $$</p>
 </tr>
 </tbody>
 </table>
-<p>The <strong>677 ms latency gap</strong> is the cost of distance. Accessibility falls by 3.0 points and security by 11.0 across the same split, which is consistent with foreign clients receiving a degraded or blocked response rather than a different population of portals.</p>
-<p>A single-vantage study cannot separate these two effects. That separation is the contribution.</p>
+<p>The <strong>677 ms median TTFB difference is not an estimate of the cost of distance</strong>. Only Israel appears in both cohorts; country and site composition differ across the groups. Accessibility differs by 3.0 points and security by 11.0 points, also as cohort-level observations. The data cannot establish that distance or foreign-client treatment caused those differences.</p>
+<p>Recording vantage on every row makes the comparison reproducible and prevents foreign measurements from being presented as domestic. Estimating a distance effect requires matched measurements of the same portals from domestic and foreign probes across more countries.</p>
 <h3>B. Security is the weakest pillar</h3>
 <p>Transport encryption is effectively universal: <strong>99.8%</strong> of reachable domains serve HTTPS. Header hardening is not. Mean $S_{\text{sec}}$ is <strong>44.2 of 100</strong> on domestic probes, and the two strongest controls are the least deployed.</p>
 <p>The practical consequence is concrete. A citizen on public Wi-Fi is protected in transit but not against a downgrade attack, because HSTS is missing on roughly half the estate. A portal with a login form is not protected against injected script, because most have no CSP. Both are edge configuration changes that need no application work.</p>
@@ -766,7 +775,7 @@ $$</p>
 <p><strong>The composite weights are a judgement.</strong> The 30/25/20/10/5/5/5 weighting encodes our view that accessibility and security matter most. It is not an empirical result.</p>
 </li>
 <li>
-<p><strong>The 50 unmeasurable countries are genuinely out of reach</strong> with one provider. A latency figure from 4,000 km describes the ocean cable, not the portal.</p>
+<p><strong>One country is currently unclassified</strong> because no supported centroid is available for a probe assignment. It is not valid to infer a distance or latency for that country.</p>
 </li>
 <li>
 <p><strong>A country code can collide with a missing-value sentinel.</strong> Namibia's ISO-3166 alpha-2 code is <code>NA</code>, which is also the default missing-value token in most CSV readers. Every Namibian row was silently dropped from the first build of these aggregates — ten domains and one whole country, with no error raised. The released reader disables the default sentinel list and treats only an empty field as missing. Anyone re-analysing the CSV with a default reader will reproduce the bug, so the reader ships with the dataset.</p>
@@ -784,10 +793,10 @@ $$</p>
 <p><strong>The raw log is append-only and must not be aggregated directly.</strong> 128 hosts were measured in more than one job, giving 2,143 rows for 2,011 distinct domains. The canonical release keeps the latest measurement per host. Aggregating the raw log double-counts those hosts in every mean and inflates the population by 6.6%.</p>
 </li>
 <li>
-<p><strong>The zone default is a choice, not a fact.</strong> Zone membership is geographic, but the probe assigned to each zone is a decision. It is the in-zone region that covers the most members, and <code>scripts/verify_zone_defaults.py</code> proves it, but a different rule would produce a different default and a different latency baseline. The rule is stated so a reader can disagree with it.</p>
+<p><strong>The zone default is a choice, not a fact.</strong> Zone membership is geographic, but the probe assigned to each zone is a decision. It is the in-zone region that covers the most non-domestic members, then has the lowest mean distance for them; <code>scripts/verify_zone_defaults.py</code> proves the choice. A different rule would produce a different default and latency baseline.</p>
 </li>
 <li>
-<p><strong>Three zones cannot be covered by one probe.</strong> Africa has one region for 60 countries and 10 members are more than 6,000 km from it; East Asia &amp; Pacific spans 11,939 km and 17 members are out of reach; Latin America has two regions and neither covers the Caribbean. Those countries are marked <code>unmeasurable</code> rather than measured badly, which is why the zone table has a non-zero unmeasurable column.</p>
+<p><strong>Three zones cannot be covered by one probe.</strong> Africa has one region for 60 countries and 10 members are more than 6,000 km from it; East Asia &amp; Pacific has 15 members beyond the cap, with Mongolia 10,138 km from Melbourne; Latin America has two regions and neither covers the Caribbean. Those countries are marked <code>unmeasurable</code> rather than measured badly, which is why the zone table has a non-zero unmeasurable column.</p>
 </li>
 <li>
 <p><strong>A domain count is not a URL count.</strong> 240 of 573 reachable domains redirect to a different host, so the reachable population is 573 domains but 564 URLs. A reachability rate computed on one is not a rate on the other, and this paper reports both.</p>
@@ -797,9 +806,9 @@ $$</p>
 <h2>VIII. Conclusion</h2>
 <p>We measured 2,011 public-sector web domains across 82 countries, from the best vantage available for each, and recorded which vantage produced every row. Every country is assigned to one of eight zones with a single default probe, so the base case is one line per zone rather than a per-country accident.</p>
 <p>The picture is not one of collapse but of unevenness. Transport encryption is essentially solved at 99.8%. Header hardening is not, at 44.2. Accessibility is mediocre almost everywhere and excellent almost nowhere, and the tightness of that distribution means the fix is templated rather than individual.</p>
-<p>The methodological result is that <strong>distance costs 677 ms</strong>. A study that measures only from inside, or only from outside, cannot see that. Recording the vantage on every row is what makes the comparison possible, and it is the difference between a measurement and an assertion.</p>
+<p>The methodological result is a reproducible, provenance-aware vantage comparison. The <strong>677 ms median TTFB difference is descriptive, not causal</strong>: because only Israel appears in both cohorts, this release cannot attribute it to distance rather than country and site composition. A causal estimate would require paired measurements of the same sites from both vantage types.</p>
 <p>A second result is that <strong>a domain is not a URL</strong>. 240 of 573 reachable domains redirect to a different host, so the estate is 573 hostnames but 564 destinations. Reporting one count without the other hides the difference between a portal that serves its own content and one that is an alias for another.</p>
-<p>Everything in this paper can be recomputed from the released data. The dataset ships as Parquet, CSV and JSON under CC-BY-4.0; the crawler, discovery scripts, zone model and vantage model are in the repository; and the observatory is live at <code>https://uniquepratham.github.io/</code>.</p>
+<p>Everything in this paper can be recomputed from the released data. The dataset ships as Parquet, CSV and JSON under CC-BY-4.0; the crawler, discovery scripts, zone model and vantage model are in the repository; and the observatory is live at <code>https://uniquepratham.github.io/DA-Project/</code>.</p>
 <pre><code class="language-python">import civicweb_observatory as cwo
 
 cwo.load()                    # 2,011 measured domains

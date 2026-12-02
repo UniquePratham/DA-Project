@@ -36,8 +36,9 @@ probe's region country equals the target country.
 | domestic | 1,360 | 29.3% | 87.0 | 44.2 | **479 ms** |
 | nearest | 651 | 26.9% | 84.0 | 33.2 | **1,156 ms** |
 
-The **677 ms gap is the cost of distance, not a difference in the portals.** A
-study that measures only from inside, or only from outside, cannot see that.
+The **677 ms difference is descriptive, not a distance effect**: only Israel
+appears in both vantage cohorts in this release, so the aggregate comparison
+cannot separate distance from country or site composition.
 
 Any claim about what a citizen experiences must filter on it:
 

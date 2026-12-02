@@ -250,21 +250,21 @@ def build(f: dict) -> str:
   </div>
 
   <div class="body">
-    <h2>Distance costs {gap:.0f} ms. That is not a property of the portal.</h2>
+    <h2>Observed median TTFB differs by {gap:.0f} ms across vantage cohorts.</h2>
 
     <div class="split split--wide" style="margin-top:2mm">
       <div>
         <p class="lede">
-          A crawler in Frankfurt records a timeout on a portal that serves citizens
-          normally. State gateways and perimeter filters treat foreign addresses
-          differently, so a study that reports reachability from abroad is measuring
-          the firewall as much as the website.
+          These are aggregate cohorts, not matched-country pairs: only Israel
+          appears in both. The observed difference may reflect distance, country
+          composition, site composition or network policy; this release cannot
+          attribute it to distance alone.
         </p>
 
         <ol class="findings" style="margin-top:6mm">
           <li><span class="idx">01</span><p><b>One provider, twenty countries.</b> A domestic probe exists for a handful of countries and no more. Excluding the rest would discard most of the world; calling a foreign probe domestic would be a lie.</p></li>
           <li><span class="idx">02</span><p><b>So we label the row.</b> <span class="mono">domestic_probe</span> is true only when the probe's region country equals the target country. The rule is enforced in code, not asserted in prose.</p></li>
-          <li><span class="idx">03</span><p><b>And we fix the base case.</b> Eight geographic zones, one default probe each, chosen as the in-zone region that covers the most members. The assumption is one line per zone, not 180 per-country choices.</p></li>
+          <li><span class="idx">03</span><p><b>And we fix the base case.</b> Eight geographic zones, one default probe each, chosen by coverage of non-domestic members. The assumption is one line per zone, not a separate probe choice for every country.</p></li>
         </ol>
       </div>
 
@@ -276,7 +276,7 @@ def build(f: dict) -> str:
         </div>
 
         <div style="margin-top:auto; padding-top:4mm; padding-bottom:1mm; border:0.6pt solid #c9bfb4; background:#fff; padding-left:4mm; padding-right:4mm">
-          <h3 style="margin-bottom:2mm">The same portals, two vantages</h3>
+          <h3 style="margin-bottom:2mm">Observed vantage cohorts</h3>
           <table style="font-size:8.4pt">
             <thead><tr><th>Vantage</th><th class="num">n</th><th class="num">Reach</th><th class="num">Acc.</th><th class="num">TTFB</th></tr></thead>
             <tbody>

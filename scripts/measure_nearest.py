@@ -1,7 +1,6 @@
 """Measure countries that have no domestic Vultr region, from the nearest probe.
 
-This is the honest way to cover the 180 countries Vultr cannot reach
-domestically. Each country is measured from the closest available region, and
+Each country is measured from the closest available region, and
 the row records:
 
 * the target country

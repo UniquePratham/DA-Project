@@ -19,9 +19,10 @@ in only 20 countries, so a domestic probe is impossible in most of the world.
 Rather than exclude those countries or pretend a foreign probe is domestic, every
 row records `domestic_probe` — true only when the probe's region country equals
 the target country. That single column is what makes the paper's main result
-possible: the same kind of portal answers in **471 ms** from inside its country
-and **1,151 ms** from the nearest foreign region. The **680 ms gap is the cost of
-distance, not a difference in the portals.**
+possible: median TTFB is **479 ms** for domestic rows and **1,156 ms** for
+nearest-probe rows. This **677 ms aggregate difference is descriptive, not
+causal**: only Israel appears in both cohorts, so country and site composition
+are confounders.
 
 ---
 
@@ -62,23 +63,27 @@ python scripts/verify_paper_figures.py
 | domestic | 1,360 | 29.3% | 87.0 | 44.2 | 61.3 | **479 ms** |
 | nearest | 651 | 26.9% | 84.0 | 33.2 | 53.8 | **1,156 ms** |
 
+These are aggregate cohorts, not matched-country estimates. Only Israel
+appears in both, so the median difference cannot be attributed to distance.
+
 ### C. The zone base case
 
 Every country is assigned to one of **eight geographic zones**, each with **one
 default probe**. Zone membership is a geographic fact; the default probe is a
-choice, made as the in-zone region that puts the most zone members within the
-6,000 km cap.
+choice, made as the in-zone region that covers the most non-domestic zone
+members within the 6,000 km cap, then has the lowest mean distance for them.
 
 | Zone | Default probe | Countries | Domestic | Measurable | Unmeasurable |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| North America | `yto` Toronto | 6 | 3 | 6 | 0 |
+| North America | `ewr` New Jersey | 6 | 3 | 6 | 0 |
 | Latin America | `scl` Santiago | 49 | 2 | 46 | 3 |
 | Western Europe | `cdg` Paris | 31 | 7 | 31 | 0 |
 | Eastern Europe & Central Asia | `waw` Warsaw | 29 | 1 | 29 | 0 |
 | Middle East | `tlv` Tel Aviv | 15 | 1 | 15 | 0 |
 | Africa | `jnb` Johannesburg | 60 | 1 | 50 | 10 |
 | South Asia | `del` Delhi NCR | 8 | 1 | 8 | 0 |
-| East Asia & Pacific | `itm` Osaka | 48 | 4 | 31 | 17 |
+| East Asia & Pacific | `mel` Melbourne | 48 | 4 | 33 | 15 |
+| Unclassified | — | 3 | 0 | 0 | 3 |
 
 `scripts/verify_zone_defaults.py` proves each default is the best in-zone
 choice, and fails if a catalogue region has no coordinate.
@@ -211,7 +216,7 @@ PYTHONPATH=packages/civicweb-observatory/src pytest packages/civicweb-observator
 Static site, published to GitHub Pages by `.github/workflows/pages.yml` on every
 push to `main`.
 
-**Live:** <https://uniquepratham.github.io/>
+**Live:** <https://uniquepratham.github.io/DA-Project/>
 
 ---
 
@@ -233,9 +238,8 @@ push to `main`.
    so the sector comparison is a comparison of the identifiable subset.
 7. **The composite weights are a judgement.** The 30/25/20/10/5/5/5 weighting
    encodes a view, not an empirical result.
-8. **The 50 unmeasurable countries are genuinely out of reach** with one
-   provider. A latency figure from 4,000 km describes the ocean cable, not the
-   portal.
+8. **One country is currently unclassified** because no supported centroid
+   is available; do not infer a nearest-probe distance for it.
 9. **A country code can collide with a missing-value sentinel.** Namibia's `NA`
    is the default missing-value token in most CSV readers. The released reader
    disables the default sentinel list; anyone re-analysing the CSV with a default

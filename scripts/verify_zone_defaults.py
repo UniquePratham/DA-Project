@@ -6,10 +6,11 @@ The default probe per zone is a choice, not a fact. The rule is:
    Mumbai is not a Middle East vantage, even if the distance is shorter. The
    zone is the unit of analysis, so the probe must sit in it.
 2. **Among in-zone regions, maximise coverage** — the number of zone members
-   within the distance cap — then minimise mean distance.
+   without a domestic region that fall within the distance cap — then minimise
+   their mean distance. Domestic members keep their own regions.
 
-This script proves the declared default satisfies that rule, and reports what
-pure distance-minimisation would have picked so the difference is visible.
+This script proves the declared default satisfies that rule and reports the
+unrestricted coverage-first choice for comparison.
 
 Usage:
     python scripts/verify_zone_defaults.py
@@ -34,11 +35,10 @@ from services.infrastructure.zones import (
 )
 
 
-def score(region, members: list[str]) -> tuple[int, float] | None:
+def score(region, targets: list[str]) -> tuple[int, float] | None:
     distances = [
         haversine_km(CENTROIDS[c], REGION_COORDS[region.id])
-        for c in members
-        if c in CENTROIDS
+        for c in targets
     ]
     if not distances:
         return None
@@ -50,6 +50,7 @@ def main() -> int:
     catalog = load_catalog()
     regions = regions_from_catalog(catalog)
     available = [r for r in regions if r.id in REGION_COORDS]
+    domestic_countries = {r.country for r in available}
 
     print(f"available regions: {len(available)}")
 
@@ -67,6 +68,13 @@ def main() -> int:
     for zone, members in ZONE_MEMBERS.items():
         in_zone = [r for r in available if r.country in members]
         declared = ZONE_DEFAULT_REGION[zone]
+        targets = [country for country in members if country not in domestic_countries]
+        missing_centroids = sorted(set(targets) - set(CENTROIDS))
+        if missing_centroids:
+            print(f"FAIL: {zone_label(zone)} has nearest-probe targets without "
+                  f"centroids: {missing_centroids}")
+            failures += 1
+            continue
 
         if not in_zone:
             print(f"{zone_label(zone)}: no region inside the zone; "
@@ -76,16 +84,16 @@ def main() -> int:
 
         scored = []
         for r in in_zone:
-            s = score(r, members)
+            s = score(r, targets)
             if s:
                 scored.append((s[0], -s[1], r.id, r.city, r.country, s[1]))
         scored.sort(reverse=True)
         best = scored[0]
 
-        # What pure distance-minimisation would pick, for contrast.
+        # Compare with the same rule without the in-zone restriction.
         all_scored = []
         for r in available:
-            s = score(r, members)
+            s = score(r, targets)
             if s:
                 all_scored.append((s[0], -s[1], r.id, r.city, r.country, s[1]))
         all_scored.sort(reverse=True)
@@ -95,16 +103,17 @@ def main() -> int:
             failures += 1
 
         print(f"{zone_label(zone)}  ({len(members)} countries, "
+              f"{len(targets)} using default, "
               f"{len(in_zone)} in-zone regions)")
         print(f"  declared default : {declared}")
         print(f"  best in-zone     : {best[2]} ({best[3]}, {best[4]}) "
-              f"— {best[0]}/{len(members)} within {MAX_ZONE_DISTANCE_KM:.0f} km, "
+              f"— {best[0]}/{len(targets)} within {MAX_ZONE_DISTANCE_KM:.0f} km, "
               f"mean {best[5]:.0f} km")
         if not ok:
             print(f"  MISMATCH: {declared} is not the best in-zone choice")
         if all_scored[0][2] != best[2]:
-            print(f"  (pure distance would pick {all_scored[0][2]}, "
-                  f"outside the zone — rejected)")
+            print(f"  (unrestricted coverage-first choice would pick "
+                  f"{all_scored[0][2]} — rejected because it is outside the zone)")
         print()
 
     if failures:

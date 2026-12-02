@@ -35,7 +35,7 @@ JS = r"""(function () {
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[c]));
 
-  const int = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toLocaleString('en-US'));
+  const int = (v) => (v == null || Number.isNaN(Number(v)) ? '—' : Math.round(Number(v)).toLocaleString('en-US'));
   const dec = (v, d) => (v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(d == null ? 1 : d));
 
   const mean = (xs) => {
@@ -110,8 +110,8 @@ JS = r"""(function () {
 
     if (dom && near) {
       items.push({
-        h: 'Distance costs more than the portal does',
-        p: `The same kind of portal measured from inside its country answers in ${int(dom.median_ttfb_ms)} ms; from the nearest foreign region, ${int(near.median_ttfb_ms)} ms. That ${int(near.median_ttfb_ms - dom.median_ttfb_ms)} ms gap is the path, not the portal.`,
+        h: 'Observed TTFB differs across vantage cohorts',
+        p: `Median TTFB is ${int(dom.median_ttfb_ms)} ms for domestic rows and ${int(near.median_ttfb_ms)} ms for nearest-probe rows, a descriptive difference of ${int(near.median_ttfb_ms - dom.median_ttfb_ms)} ms. Only Israel appears in both cohorts, so this does not isolate a distance effect.`,
       });
     }
 
@@ -174,9 +174,9 @@ JS = r"""(function () {
     if (!body || !w) return;
     const vc = w.vantage_counts || {};
     const rows = [
-      ['domestic', vc.domestic || 0, 'Probe inside the country. Describes what a citizen sees.'],
-      ['nearest', vc.nearest || 0, 'Probe in the closest region, in another country. Describes a foreign client.'],
-      ['unmeasurable', vc.unmeasurable || 0, 'Nearest region over 6,000 km away. A latency figure would describe the path.'],
+      ['domestic', vc.domestic || 0, 'A domestic probe region is available; check row-level measurements before interpreting results.'],
+      ['nearest', vc.nearest || 0, 'No domestic region; assigned to a nearby foreign probe.'],
+      ['unmeasurable', vc.unmeasurable || 0, 'No valid centroid or nearest-probe assignment is available.'],
     ];
     body.innerHTML = rows
       .map(

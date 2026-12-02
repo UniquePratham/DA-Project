@@ -5,7 +5,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Architecture](https://img.shields.io/badge/Architecture-Hybrid%20Agentic%20%2B%20Deterministic-green.svg)](#3-system-architecture)
 [![Target Platform](https://img.shields.io/badge/Target-DataHub%20KGP-orange.svg)](#9-datahub-kgp-dataset-release)
-[![Live Observatory](https://img.shields.io/badge/Live%20Observatory-uniquepratham.github.io-1f6feb.svg)](https://uniquepratham.github.io/)
+[![Live Observatory](https://img.shields.io/badge/Live%20Observatory-DA--Project-1f6feb.svg)](https://uniquepratham.github.io/DA-Project/)
 
 **CivicWeb Observatory** measures the publicly observable web infrastructure of
 governments across **82 countries**: **2,011 domains**, each carrying the vantage
@@ -15,7 +15,7 @@ countries or pretend a foreign probe is domestic, every row records
 `domestic_probe` — true only when the probe's region country equals the target
 country.
 
-**Live observatory:** <https://uniquepratham.github.io/>
+**Live observatory:** <https://uniquepratham.github.io/DA-Project/>
 
 ---
 
@@ -199,7 +199,7 @@ git push origin main
 # .github/workflows/pages.yml builds and publishes dashboard/
 ```
 
-Live at <https://uniquepratham.github.io/>.
+Live at <https://uniquepratham.github.io/DA-Project/>.
 
 The dashboard reads its data from JS globals (`window.RAW_DATASET`,
 `window.GLOBAL_DATA`, `window.WORLD_DATA`, `window.WORLD_MAP`) rather than
@@ -272,8 +272,9 @@ Every country is classified by the vantage that can measure it:
 - **nearest** — no domestic region, but a region close enough that the
   measurement is meaningful. Supports a foreign-client claim, and is the only
   honest way to cover these countries with one provider.
-- **unmeasurable** — the nearest region is more than 6,000 km away, so a latency
-  figure would describe the path rather than the portal.
+- **unmeasurable** — no valid nearest-probe assignment is available (for example,
+  because the country has no supported centroid or no region meets the distance
+  limit).
 
 Coverage is derived from the live Vultr catalogue, not from a hand-written list:
 
@@ -284,8 +285,17 @@ python scripts/build_world_coverage.py
 python scripts/build_world_map.py
 ```
 
-Current state: **249 countries** classified — **19** domestic, **180** nearest,
-**50** unmeasurable. Of the 180 nearest, **64** were measured in this release.
+Current country-level assignment: **249 countries** — **20** domestic-capable,
+**228** nearest-only, and **1** unmeasurable. The released rows contain **1,360
+domestic measurements across 19 target countries** and **651 nearest-probe
+measurements across 64 target countries**; Israel appears in both groups, for
+**82 unique measured target countries**. Country assignments and observed
+measurements are different counts.
+
+The median TTFB is **479 ms** for domestic rows and **1,156 ms** for nearest
+rows, a **677 ms descriptive difference**. Only Israel appears in both cohorts,
+so this aggregate comparison cannot isolate a distance effect from country or
+site composition.
 
 ### 8.4 Cost
 
@@ -297,28 +307,32 @@ destroying an instance does not make every associated charge disappear.
 
 ### 8.5 The zone base case
 
-Choosing "the nearest region" per country gives 180 different probe choices,
-which makes a base case impossible to state. Every country is instead assigned
-to one of **eight geographic zones**, and each zone has **one default probe**.
+Choosing "the nearest region" per country gives 228 different probe choices,
+which makes a base case impossible to state. Countries with a defined zone are
+assigned to one of **eight geographic zones**; the three uninhabited
+territories remain unclassified. Each zone has **one default probe**.
 
 Zone membership is a geographic fact. The default probe is a choice: among
-regions *inside the zone*, the one that puts the most zone members within the
-6,000 km cap, then the lowest mean distance. A probe outside the zone is
-rejected even when it is closer, because the zone is the unit of analysis.
+regions *inside the zone*, the one that puts the most non-domestic zone members
+within the 6,000 km cap, then the lowest mean distance for those members. A
+probe outside the zone is rejected even when it is closer, because the zone is
+the unit of analysis.
 
 | Zone | Default probe | Countries | Domestic | Measurable | Unmeasurable |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| North America | `yto` Toronto | 6 | 3 | 6 | 0 |
+| North America | `ewr` New Jersey | 6 | 3 | 6 | 0 |
 | Latin America | `scl` Santiago | 49 | 2 | 46 | 3 |
 | Western Europe | `cdg` Paris | 31 | 7 | 31 | 0 |
 | Eastern Europe & Central Asia | `waw` Warsaw | 29 | 1 | 29 | 0 |
 | Middle East | `tlv` Tel Aviv | 15 | 1 | 15 | 0 |
 | Africa | `jnb` Johannesburg | 60 | 1 | 50 | 10 |
 | South Asia | `del` Delhi NCR | 8 | 1 | 8 | 0 |
-| East Asia & Pacific | `itm` Osaka | 48 | 4 | 31 | 17 |
+| East Asia & Pacific | `mel` Melbourne | 48 | 4 | 33 | 15 |
+| Unclassified | — | 3 | 0 | 0 | 3 |
 
 Three zones cannot be covered by one probe: Africa has one region for 60
-countries, East Asia & Pacific spans 11,939 km, and Latin America has two
+countries, East Asia & Pacific spans 10,138 km with 15 members beyond the cap,
+and Latin America has two
 regions and neither covers the Caribbean. Those countries are marked
 `unmeasurable` rather than measured badly.
 
@@ -352,15 +366,23 @@ redirected-host filter.
 ### 8.7 The World view
 
 The World tab is the primary geographic view: a 249-country map coloured by
-vantage class, a country dossier, and a full country ranking. India is one row
+coverage status, a country dossier, and a full country ranking. India is one row
 in that ranking rather than the subject of the page.
 
 The map is built once and wired once. Re-rendering on every filter click would
 destroy focus and accumulate listeners. The selection outline is a separate
 `<path>` drawn last, so it is never clipped by a neighbouring polygon. Every
-country is keyboard accessible. Countries the 110m topology does not draw
-(Singapore, Hong Kong, Macau, Bahrain, Mauritius and 27 other small states) get a
-centroid marker, so a measured country is never invisible.
+country is keyboard accessible. Small or omitted geometries get a centroid
+marker. Overlapping markers fan out with leader lines, preserving their
+geographic anchors while keeping each target selectable. Selecting a country
+shows a dashed connector to its assigned probe; this is an assignment, not a
+measured network route. The browser test clicks and keyboard-selects all 249
+countries at desktop and mobile widths:
+
+```powershell
+python scripts/test_map_selection.py --width 1600
+python scripts/test_map_selection.py --width 390
+```
 
 ### 8.8 Region selection
 
@@ -598,9 +620,9 @@ vantage classes, derived from real geography rather than asserted:
 
 | Class | Countries | What the measurement means |
 | :--- | ---: | :--- |
-| **domestic** | 19 | Probe inside the country. Supports a claim about what a citizen experiences. |
-| **nearest** | 180 | Probe in the closest region, in another country. Real data, but it describes a foreign client's view. |
-| **unmeasurable** | 50 | Nearest region over 6,000 km away. A latency figure would describe the path, not the portal. |
+| **domestic** | 20 | A domestic region exists; 19 countries have domestic measurements in this release. |
+| **nearest** | 228 | No domestic region; assigned to a nearby foreign probe. |
+| **unmeasurable** | 1 | No valid probe assignment is available; Antarctica currently has no supported centroid. |
 
 The nearest region is chosen by great-circle distance from the country's
 centroid to each Vultr region, using a haversine calculation. The distance is
@@ -608,13 +630,11 @@ recorded on every row, so a reader can see how far the probe was.
 
 #### Why this is a contribution, not a workaround
 
-A portal measured from both inside and outside its country answers a question
-no single-vantage study can: **how much of the measured quality is the portal,
-and how much is the path to it?**
-
-For the 19 countries with both, the dataset supports that comparison directly.
-For the 180 with only a nearest probe, the row is labelled `vantage_class =
-nearest` and can never be mistaken for a domestic measurement.
+The release contains 1,360 domestic rows across 19 target countries and 651
+nearest-probe rows across 64 target countries. Only Israel appears in both
+groups, so their aggregate difference is descriptive and cannot isolate the
+effect of distance. Every row is labelled `domestic_probe`, so a foreign
+measurement cannot be mistaken for a domestic one.
 
 #### What the nearest class actually measures
 
@@ -622,7 +642,7 @@ It is the correct data for questions about cross-border access:
 
 - Does a government portal serve foreign clients at all?
 - Does it geo-block, and with what status code?
-- How much latency does distance add?
+- How does the observed response differ from a foreign vantage?
 - Do CDN and edge configurations differ for foreign traffic?
 
 These are real research questions, and the nearest probe answers them honestly.
@@ -634,8 +654,9 @@ VULTR_API_KEY=... python scripts/measure_nearest.py --per-country 10
 ```
 
 Countries are grouped by the probe region that will measure them, so one
-instance serves many countries rather than one instance per country. A batch of
-180 countries across 20 regions costs roughly $0.14.
+instance serves many countries rather than one instance per country. A batch's cost depends on the active region count and instance duration; use
+the current catalogue and `cost.py` rather than extrapolating a historical
+country count.
 
 ---
 
@@ -672,7 +693,7 @@ Distributed under the **Creative Commons Attribution 4.0 International (CC-BY-4.
   title={CivicWeb Observatory: A Cross-Country Measurement of Public-Sector Web Infrastructure},
   author={Agarwal, Pratham and Bairagi, Amit Kumar and Yaduraj, Vishwajeet Nand},
   year={2026},
-  howpublished={\url{https://uniquepratham.github.io/}},
+  howpublished={\url{https://uniquepratham.github.io/DA-Project/}},
   note={Department of Computer Science and Engineering, IIT Kharagpur. Data Analytics.}
 }
 ```

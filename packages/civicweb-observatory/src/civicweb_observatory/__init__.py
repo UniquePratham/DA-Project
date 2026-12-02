@@ -223,7 +223,7 @@ def _block(group: pd.DataFrame) -> dict:
         "accessibility": round(float(up["sub_accessibility_score"].mean()), 1) if len(up) else None,
         "security": round(float(up["sub_security_headers_score"].mean()), 1) if len(up) else None,
         "maturity": round(float(up["observatory_maturity_score"].mean()), 1) if len(up) else None,
-        "median_ttfb_ms": int(up["sub_response_latency_ms"].median()) if len(up) else None,
+        "median_ttfb_ms": round(float(up["sub_response_latency_ms"].median())) if len(up) else None,
         "multilingual_pct": round(float(up["sub_is_multilingual"].mean() * 100), 1) if len(up) else None,
         "mobile_pct": round(float(up["sub_mobile_responsive"].mean() * 100), 1) if len(up) else None,
     }
@@ -280,11 +280,10 @@ def sector_summary(df: pd.DataFrame | None = None) -> pd.DataFrame:
 
 
 def vantage_comparison(df: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Domestic versus nearest probes — the paper's main result.
+    """Summarize measured domestic and nearest-probe cohorts.
 
-    The same kind of portal answers in 471 ms from inside its country and
-    1,151 ms from the nearest foreign region. The gap is the cost of distance,
-    not a difference in the portals.
+    The aggregate difference is descriptive: the cohorts overlap in only one
+    target country and do not isolate a causal distance effect.
     """
     if df is None:
         df = load()
@@ -317,7 +316,7 @@ def architecture_summary(df: pd.DataFrame | None = None) -> pd.DataFrame:
                 "share_pct": round(len(group) / total * 100, 1) if total else 0.0,
                 "mean_accessibility": round(float(group["sub_accessibility_score"].mean()), 1),
                 "mean_security": round(float(group["sub_security_headers_score"].mean()), 1),
-                "median_ttfb_ms": int(group["sub_response_latency_ms"].median()),
+                "median_ttfb_ms": round(float(group["sub_response_latency_ms"].median())),
                 "mean_maturity": round(float(group["observatory_maturity_score"].mean()), 1),
             }
         )
@@ -397,6 +396,6 @@ def describe_release() -> dict:
         "mean_accessibility": round(float(live["sub_accessibility_score"].mean()), 1),
         "mean_security": round(float(live["sub_security_headers_score"].mean()), 1),
         "mean_maturity": round(float(live["observatory_maturity_score"].mean()), 1),
-        "median_ttfb_ms": int(live["sub_response_latency_ms"].median()),
+        "median_ttfb_ms": round(float(live["sub_response_latency_ms"].median())),
         "source": str(dataset_path()),
     }

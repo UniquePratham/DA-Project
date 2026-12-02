@@ -25,7 +25,7 @@ start dashboard/index.html
 ```
 
 Push to `main` and GitHub Pages publishes it. Live at
-<https://uniquepratham.github.io/>.
+<https://uniquepratham.github.io/DA-Project/>.
 
 ---
 

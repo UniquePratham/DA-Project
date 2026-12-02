@@ -51,13 +51,13 @@ OVERVIEW = '''    <!-- ======================================================== 
 
         <section class="section">
           <div class="section__head">
-            <h2 class="section__title">The vantage finding</h2>
-            <span class="section__note">Same portals, two vantage points</span>
+            <h2 class="section__title">What vantage changes</h2>
+            <span class="section__note">Descriptive comparison, not a causal estimate</span>
           </div>
           <p class="section__lede">
-            A portal measured from inside its country and from the nearest foreign region gives two
-            different answers. The gap is the cost of distance, not a difference in the portals &mdash;
-            and it is the result a single-vantage study cannot produce.
+            Median TTFB differs between domestic and nearest-probe rows, but these are not matched
+            country cohorts. Only Israel appears in both groups in this release, so the difference
+            cannot isolate distance from country or site composition.
           </p>
           <div class="table-wrap">
             <table class="table" id="overview-vantage">
