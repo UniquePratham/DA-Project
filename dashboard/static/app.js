@@ -370,14 +370,19 @@
     const legend = $('#world-legend');
     if (!legend || !state.world) return;
     const counts = state.world.status_counts || {};
-    legend.innerHTML = STATUS_ORDER
-      .map(
-        (s) =>
-          `<span class="world-legend__item">` +
-          `<span class="world-legend__swatch world-legend__swatch--${s}"></span>` +
-          `${esc(STATUS_LABEL[s])} <b>${int(counts[s] || 0)}</b></span>`
-      )
-      .join('') +
+    const item = (s) =>
+      `<span class="world-legend__item">` +
+      `<span class="world-legend__swatch world-legend__swatch--${s}"></span>` +
+      `${esc(STATUS_LABEL[s])} <b>${int(counts[s] || 0)}</b></span>`;
+    // Measured and not-measured are different claims, so the legend states
+    // them as two groups rather than one ramp of five shades.
+    legend.innerHTML =
+      `<span class="world-legend__group"><span class="world-legend__k">Measured</span>` +
+      ['operational', 'nearest_measured'].map(item).join('') +
+      `</span>` +
+      `<span class="world-legend__group"><span class="world-legend__k">Not measured</span>` +
+      ['domestic_ready', 'nearest_available', 'unmeasurable'].map(item).join('') +
+      `</span>` +
       `<span class="world-legend__item"><span class="world-legend__assignment"></span>` +
       `Dashed line: assigned probe, not a network route</span>`;
   }

@@ -2274,26 +2274,54 @@ a:hover {
   display: block;
 }
 
+/* Coverage is the encoding, so only measured countries carry colour. Painting
+   all 249 in the data ramp implied a coverage the release does not have: 165
+   countries have no measurement and must recede to the map surface.
+   The border is a surface-relative rule, never a near-white token: a light
+   stroke becomes a bright seam under colour inversion or forced dark mode. */
 .world-country {
-  stroke: var(--paper);
-  stroke-width: 0.4;
+  stroke: var(--rule);
+  stroke-width: 0.5;
   pointer-events: fill;
   shape-rendering: geometricPrecision;
   transition: fill 160ms ease, opacity 160ms ease;
 }
 
-.world-country--operational { fill: var(--data-5); }
-.world-country--domestic_ready { fill: var(--data-4); }
-.world-country--nearest_measured { fill: var(--data-3); }
-.world-country--nearest_available { fill: var(--data-2); }
-.world-country--unmeasurable { fill: var(--paper-3); }
+/* Adjacent polygons do not share exact vertices, so a hairline of background
+   shows through every shared border. Stroking a saturated country in its own
+   fill, painted under the fill, expands it by half the stroke and closes the
+   seam. Pale countries keep the rule stroke; their seam is invisible anyway. */
+.world-country--operational {
+  fill: var(--oxide);
+  stroke: var(--oxide);
+  stroke-width: 1.2;
+  paint-order: stroke;
+}
+.world-country--nearest_measured {
+  fill: var(--data-3);
+  stroke: var(--data-3);
+  stroke-width: 1.2;
+  paint-order: stroke;
+}
+.world-country--domestic_ready {
+  fill: none;
+  stroke: var(--data-4);
+  stroke-dasharray: 3 2;
+}
+.world-country--nearest_available {
+  fill: var(--paper-3);
+  stroke: var(--rule);
+}
+.world-country--unmeasurable {
+  fill: var(--paper-sunk);
+  stroke: var(--rule-faint);
+}
 .world-country--provisioning { fill: var(--data-3); }
 .world-country--temporarily_unavailable { fill: var(--data-1); }
 
 .world-country:hover {
   stroke: var(--ink);
   stroke-width: 1;
-  filter: brightness(1.08);
 }
 
 .world-legend {
@@ -2319,6 +2347,19 @@ a:hover {
   font-weight: 600;
 }
 
+.world-legend__group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+
+.world-legend__k {
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+}
+
 .world-legend__swatch {
   width: 10px;
   height: 10px;
@@ -2326,11 +2367,20 @@ a:hover {
   border: 1px solid var(--rule);
 }
 
-.world-legend__swatch--operational { background: var(--data-5); }
-.world-legend__swatch--domestic_ready { background: var(--data-4); }
+.world-legend__swatch--operational { background: var(--oxide); }
 .world-legend__swatch--nearest_measured { background: var(--data-3); }
-.world-legend__swatch--nearest_available { background: var(--data-2); }
-.world-legend__swatch--unmeasurable { background: var(--paper-3); }
+.world-legend__swatch--domestic_ready {
+  background: transparent;
+  border: 1px dashed var(--data-4);
+}
+.world-legend__swatch--nearest_available {
+  background: var(--paper-3);
+  border-color: var(--rule);
+}
+.world-legend__swatch--unmeasurable {
+  background: var(--paper-sunk);
+  border-color: var(--rule-faint);
+}
 
 .world-legend__assignment {
   width: 18px;
@@ -2376,8 +2426,8 @@ a:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .world-country,
+  .world-marker-link,
   .world-filter { transition: none; }
-  .world-country:hover { filter: none; }
 }
 
 /* The rail is sticky, so an anchored section must clear its height. */
@@ -2506,23 +2556,44 @@ a:hover {
 /* Small or omitted geometries get a centroid marker; clustered targets are
    offset with a leader so each remains independently selectable. */
 .world-marker {
-  stroke: var(--paper);
-  stroke-width: 0.8;
+  stroke: var(--rule);
+  stroke-width: 1;
   cursor: pointer;
   transition: opacity 160ms ease;
 }
 
-.world-marker--operational { fill: var(--data-5); }
-.world-marker--domestic_ready { fill: var(--data-4); }
+.world-marker--operational { fill: var(--oxide); }
 .world-marker--nearest_measured { fill: var(--data-3); }
-.world-marker--nearest_available { fill: var(--data-2); }
-.world-marker--unmeasurable { fill: var(--paper-3); }
+.world-marker--domestic_ready {
+  fill: var(--paper-2);
+  stroke: var(--data-4);
+}
+/* An unmeasured island is context, not data. At full weight 165 hollow rings
+   read as a scatter of findings across the Pacific. */
+.world-marker--nearest_available {
+  fill: var(--paper-3);
+  stroke: var(--rule);
+  opacity: 0.55;
+}
+.world-marker--unmeasurable {
+  fill: var(--paper-sunk);
+  stroke: var(--rule-faint);
+  opacity: 0.55;
+}
 
+/* A leader appears only for the marker under the pointer or focus. Forty
+   permanent leaders in the Caribbean read as a spider, not as geography. */
 .world-marker-link {
   stroke: var(--oxide);
   stroke-width: 0.7;
-  opacity: 0.42;
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.world-marker-link:has(+ .world-marker:hover),
+.world-marker-link:has(+ .world-marker:focus-visible) {
+  opacity: 0.6;
 }
 
 .world-marker:hover { stroke: var(--oxide); }
@@ -2544,8 +2615,8 @@ a:hover {
    neighbouring polygon drawn later in document order. */
 .world-selected {
   fill: none;
-  stroke: var(--oxide);
-  stroke-width: 2.2;
+  stroke: var(--ink);
+  stroke-width: 1.4;
   stroke-linejoin: round;
   pointer-events: none;
   shape-rendering: geometricPrecision;
