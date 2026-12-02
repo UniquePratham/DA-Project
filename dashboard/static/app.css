@@ -114,6 +114,12 @@
   --data-4: oklch(0.640 0.128 43);
   --data-5: oklch(0.520 0.152 33);
 
+  /* Map only. A nearest-probe measurement is a weaker claim than a domestic
+     one, so it gets a desaturated tone rather than a second saturated colour:
+     Russia and China are nearest-measured and their mass would otherwise
+     out-shout the domestic finding. */
+  --map-nearest: oklch(0.735 0.038 58);
+
   /* Semantic — used only for status, never decoration */
   --ok: oklch(0.520 0.098 155);
   --warn: oklch(0.640 0.125 72);
@@ -177,6 +183,8 @@
   --data-3: oklch(0.560 0.098 48);
   --data-4: oklch(0.660 0.130 40);
   --data-5: oklch(0.760 0.145 38);
+
+  --map-nearest: oklch(0.455 0.040 55);
 
   --ok: oklch(0.720 0.115 158);
   --warn: oklch(0.790 0.130 78);
@@ -2298,8 +2306,8 @@ a:hover {
   paint-order: stroke;
 }
 .world-country--nearest_measured {
-  fill: var(--data-3);
-  stroke: var(--data-3);
+  fill: var(--map-nearest);
+  stroke: var(--map-nearest);
   stroke-width: 1.2;
   paint-order: stroke;
 }
@@ -2368,7 +2376,7 @@ a:hover {
 }
 
 .world-legend__swatch--operational { background: var(--oxide); }
-.world-legend__swatch--nearest_measured { background: var(--data-3); }
+.world-legend__swatch--nearest_measured { background: var(--map-nearest); }
 .world-legend__swatch--domestic_ready {
   background: transparent;
   border: 1px dashed var(--data-4);
@@ -2563,7 +2571,7 @@ a:hover {
 }
 
 .world-marker--operational { fill: var(--oxide); }
-.world-marker--nearest_measured { fill: var(--data-3); }
+.world-marker--nearest_measured { fill: var(--map-nearest); }
 .world-marker--domestic_ready {
   fill: var(--paper-2);
   stroke: var(--data-4);
