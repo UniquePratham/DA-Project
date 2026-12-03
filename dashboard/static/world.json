@@ -1,6 +1,10 @@
 {
- "generated_from": "Vultr region catalogue + country centroids",
+ "generated_from": "Vultr region catalogue + country centroids + canonical release",
+ "catalog_source": "https://api.vultr.com/v2/regions",
  "total_countries": 249,
+ "total_domains": 2011,
+ "reachable_domains": 573,
+ "resolved_urls": 564,
  "status_counts": {
   "nearest_available": 165,
   "nearest_measured": 63,
@@ -27,8 +31,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Delhi NCR, IN, 1263 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "AL",
@@ -43,8 +54,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 1006 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "DZ",
@@ -59,8 +77,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "mad",
+     "city": "Madrid",
+     "country": "ES",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 65.0,
-   "note": "No domestic region. Measured from Madrid, ES, 1509 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 95.0,
+   "security": 25.0,
+   "median_ttfb_ms": 956,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "AS",
@@ -75,8 +109,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Honolulu, US, 4198 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "AD",
@@ -91,8 +132,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 492 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "AO",
@@ -107,8 +155,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 1819 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "AI",
@@ -123,8 +178,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1952 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "AQ",
@@ -139,8 +201,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No country centroid on record; cannot pick a nearest probe."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No country centroid on record; cannot pick a nearest probe. No measurements in this release."
   },
   {
    "code": "AG",
@@ -155,8 +224,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2133 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "AR",
@@ -171,8 +247,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 6,
+   "urls": 6,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "scl",
+     "city": "Santiago",
+     "country": "CL",
+     "domains": 10,
+     "reachable": 6,
+     "domestic": false
+    }
+   ],
    "maturity": 57.9,
-   "note": "No domestic region. Measured from Santiago, CL, 623 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 87.9,
+   "security": 25.8,
+   "median_ttfb_ms": 364,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "AM",
@@ -187,8 +279,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 1268 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "AW",
@@ -203,8 +311,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1830 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "AU",
@@ -217,10 +332,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 27,
-   "maturity": 59.3,
-   "note": "Measured from Melbourne."
+   "domains": 54,
+   "reachable": 21,
+   "urls": 21,
+   "domestic_domains": 54,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "mel",
+     "city": "Melbourne",
+     "country": "AU",
+     "domains": 54,
+     "reachable": 21,
+     "domestic": true
+    }
+   ],
+   "maturity": 59.2,
+   "accessibility": 91.4,
+   "security": 37.1,
+   "median_ttfb_ms": 400,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "AT",
@@ -235,8 +366,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 373 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "AZ",
@@ -251,8 +389,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 1470 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BS",
@@ -267,8 +412,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 455 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BH",
@@ -283,8 +435,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 3,
+   "urls": 3,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "bom",
+     "city": "Mumbai",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 3,
+     "domestic": false
+    }
+   ],
    "maturity": 46.2,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 1668 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 77.1,
+   "security": 25.0,
+   "median_ttfb_ms": 1940,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "BD",
@@ -299,8 +467,24 @@
    "measured": true,
    "domains": 18,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 18,
+   "observed_probes": [
+    {
+     "region": "del",
+     "city": "Delhi NCR",
+     "country": "IN",
+     "domains": 18,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 40.0,
-   "note": "No domestic region. Measured from Delhi NCR, IN, 1374 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 77.5,
+   "security": 0.0,
+   "median_ttfb_ms": 2590,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "BB",
@@ -315,8 +499,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2577 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BY",
@@ -331,8 +522,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 5,
+   "urls": 5,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 5,
+     "domestic": false
+    }
+   ],
    "maturity": 60.9,
-   "note": "No domestic region. Measured from Warsaw, PL, 481 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 78.5,
+   "security": 29.0,
+   "median_ttfb_ms": 615,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "BE",
@@ -347,8 +554,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "ams",
+     "city": "Amsterdam",
+     "country": "NL",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
    "maturity": 66.7,
-   "note": "No domestic region. Measured from Amsterdam, NL, 188 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 94.4,
+   "security": 71.2,
+   "median_ttfb_ms": 455,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "BZ",
@@ -363,8 +586,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Mexico City, MX, 1112 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BJ",
@@ -379,8 +609,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3487 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BM",
@@ -395,8 +632,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be New Jersey, US, 1255 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BT",
@@ -411,8 +655,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Delhi NCR, IN, 1310 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BO",
@@ -427,8 +678,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Santiago, CL, 1911 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BQ",
@@ -443,8 +701,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1967 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BA",
@@ -459,8 +724,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 714 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BW",
@@ -475,8 +747,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Johannesburg, ZA, 619 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "BV",
@@ -491,8 +779,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 3725 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BR",
@@ -505,10 +800,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 27,
-   "maturity": 64.2,
-   "note": "Measured from São Paulo."
+   "domains": 63,
+   "reachable": 20,
+   "urls": 20,
+   "domestic_domains": 63,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "sao",
+     "city": "São Paulo",
+     "country": "BR",
+     "domains": 63,
+     "reachable": 20,
+     "domestic": true
+    }
+   ],
+   "maturity": 65.3,
+   "accessibility": 82.2,
+   "security": 48.0,
+   "median_ttfb_ms": 612,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "IO",
@@ -523,8 +834,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Bangalore, IN, 2237 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BN",
@@ -539,8 +857,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Singapore, SG, 1262 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BG",
@@ -555,8 +880,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 74.8,
-   "note": "No domestic region. Measured from Warsaw, PL, 1066 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 82.1,
+   "security": 70.0,
+   "median_ttfb_ms": 438,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "BF",
@@ -571,8 +912,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3051 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BI",
@@ -587,8 +935,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 2533 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CV",
@@ -603,8 +958,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3346 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "KH",
@@ -619,8 +981,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Singapore, SG, 1308 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CM",
@@ -635,8 +1004,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 3744 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CA",
@@ -649,10 +1025,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 22,
-   "maturity": 62.7,
-   "note": "Measured from Toronto."
+   "domains": 67,
+   "reachable": 17,
+   "urls": 17,
+   "domestic_domains": 67,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "yto",
+     "city": "Toronto",
+     "country": "CA",
+     "domains": 67,
+     "reachable": 17,
+     "domestic": true
+    }
+   ],
+   "maturity": 62.3,
+   "accessibility": 88.0,
+   "security": 50.0,
+   "median_ttfb_ms": 304,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "KY",
@@ -667,8 +1059,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 730 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CF",
@@ -683,8 +1082,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 3136 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TD",
@@ -699,8 +1105,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 2485 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CL",
@@ -713,10 +1126,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 75,
-   "reachable": 32,
-   "maturity": 65.1,
-   "note": "Measured from Santiago."
+   "domains": 54,
+   "reachable": 21,
+   "urls": 21,
+   "domestic_domains": 54,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "scl",
+     "city": "Santiago",
+     "country": "CL",
+     "domains": 54,
+     "reachable": 21,
+     "domestic": true
+    }
+   ],
+   "maturity": 65.9,
+   "accessibility": 84.1,
+   "security": 55.0,
+   "median_ttfb_ms": 546,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "CN",
@@ -731,8 +1160,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "icn",
+     "city": "Seoul",
+     "country": "KR",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Seoul, KR, 1952 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "CX",
@@ -747,8 +1192,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Singapore, SG, 1329 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CC",
@@ -763,8 +1215,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Singapore, SG, 1688 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CO",
@@ -779,8 +1238,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 3,
+   "urls": 3,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "mia",
+     "city": "Miami",
+     "country": "US",
+     "domains": 10,
+     "reachable": 3,
+     "domestic": false
+    }
+   ],
    "maturity": 62.8,
-   "note": "No domestic region. Measured from Miami, US, 2577 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 89.1,
+   "security": 48.3,
+   "median_ttfb_ms": 901,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "KM",
@@ -795,8 +1270,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 2309 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CG",
@@ -811,8 +1293,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 3129 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CD",
@@ -827,8 +1316,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 2689 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CK",
@@ -843,8 +1339,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Honolulu, US, 4730 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CR",
@@ -859,8 +1362,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1802 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "HR",
@@ -875,8 +1385,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 471 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CU",
@@ -891,8 +1408,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 479 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CW",
@@ -907,8 +1431,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1914 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "CY",
@@ -922,9 +1453,25 @@
    "can_claim_domestic": false,
    "measured": true,
    "domains": 10,
-   "reachable": 5,
-   "maturity": 51.6,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 363 km away. Describes a foreign client's view, not a citizen's."
+   "reachable": 3,
+   "urls": 3,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 3,
+     "domestic": false
+    }
+   ],
+   "maturity": 56.9,
+   "accessibility": 91.8,
+   "security": 40.0,
+   "median_ttfb_ms": 1318,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "CZ",
@@ -939,8 +1486,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 3,
+   "urls": 3,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 3,
+     "domestic": false
+    }
+   ],
    "maturity": 57.7,
-   "note": "No domestic region. Measured from Warsaw, PL, 468 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 89.6,
+   "security": 36.7,
+   "median_ttfb_ms": 874,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "CI",
@@ -955,8 +1518,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3605 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "DK",
@@ -971,8 +1541,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Amsterdam, NL, 520 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "DJ",
@@ -987,8 +1564,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 2440 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "DM",
@@ -1003,8 +1587,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2269 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "DO",
@@ -1019,8 +1610,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1234 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "EC",
@@ -1035,8 +1633,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "mia",
+     "city": "Miami",
+     "country": "US",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
    "maturity": 58.6,
-   "note": "No domestic region. Measured from Miami, US, 3105 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 81.0,
+   "security": 58.8,
+   "median_ttfb_ms": 2909,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "EG",
@@ -1051,8 +1665,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 733 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SV",
@@ -1067,8 +1688,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Mexico City, MX, 1252 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GQ",
@@ -1083,8 +1711,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 3684 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "ER",
@@ -1099,8 +1734,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 1948 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "EE",
@@ -1115,8 +1757,24 @@
    "measured": true,
    "domains": 9,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 9,
+   "observed_probes": [
+    {
+     "region": "sto",
+     "city": "Stockholm",
+     "country": "SE",
+     "domains": 9,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 79.2,
-   "note": "No domestic region. Measured from Stockholm, SE, 451 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 92.5,
+   "security": 100.0,
+   "median_ttfb_ms": 210,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "SZ",
@@ -1131,8 +1789,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 350 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "ET",
@@ -1147,8 +1812,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 55.0,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 2700 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 75.0,
+   "security": 70.0,
+   "median_ttfb_ms": 4407,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "FK",
@@ -1163,8 +1844,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Santiago, CL, 2252 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "FO",
@@ -1179,8 +1867,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Manchester, GB, 986 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "FJ",
@@ -1195,8 +1890,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 3194 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "FI",
@@ -1211,8 +1913,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Stockholm, SE, 668 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "FR",
@@ -1225,10 +1934,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 17,
-   "maturity": 63.2,
-   "note": "Measured from Paris."
+   "domains": 77,
+   "reachable": 15,
+   "urls": 15,
+   "domestic_domains": 77,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "cdg",
+     "city": "Paris",
+     "country": "FR",
+     "domains": 77,
+     "reachable": 15,
+     "domestic": true
+    }
+   ],
+   "maturity": 63.3,
+   "accessibility": 88.3,
+   "security": 49.3,
+   "median_ttfb_ms": 460,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "GF",
@@ -1243,8 +1968,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be São Paulo, BR, 3136 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "PF",
@@ -1259,8 +1991,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Honolulu, US, 4434 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TF",
@@ -1275,8 +2014,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 4372 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GA",
@@ -1291,8 +2037,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 3295 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GM",
@@ -1307,8 +2060,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3204 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GE",
@@ -1322,9 +2082,25 @@
    "can_claim_domestic": false,
    "measured": true,
    "domains": 10,
-   "reachable": 5,
-   "maturity": 48.7,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 1343 km away. Describes a foreign client's view, not a citizen's."
+   "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
+   "maturity": 48.5,
+   "accessibility": 75.5,
+   "security": 25.0,
+   "median_ttfb_ms": 1180,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "DE",
@@ -1337,10 +2113,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 12,
-   "maturity": 76.3,
-   "note": "Measured from Frankfurt."
+   "domains": 59,
+   "reachable": 9,
+   "urls": 9,
+   "domestic_domains": 59,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "fra",
+     "city": "Frankfurt",
+     "country": "DE",
+     "domains": 59,
+     "reachable": 9,
+     "domestic": true
+    }
+   ],
+   "maturity": 76.1,
+   "accessibility": 82.7,
+   "security": 92.8,
+   "median_ttfb_ms": 355,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "GH",
@@ -1355,8 +2147,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 7,
+   "urls": 7,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "mad",
+     "city": "Madrid",
+     "country": "ES",
+     "domains": 10,
+     "reachable": 7,
+     "domestic": false
+    }
+   ],
    "maturity": 43.2,
-   "note": "No domestic region. Measured from Madrid, ES, 3607 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 83.9,
+   "security": 11.4,
+   "median_ttfb_ms": 1352,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "GI",
@@ -1371,8 +2179,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 498 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GR",
@@ -1387,8 +2202,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 1275 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GL",
@@ -1403,8 +2225,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Manchester, GB, 2727 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GD",
@@ -1419,8 +2248,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2465 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GP",
@@ -1435,8 +2271,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2202 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GU",
@@ -1451,8 +2294,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tokyo, JP, 2532 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GT",
@@ -1467,8 +2317,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Mexico City, MX, 1029 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GG",
@@ -1483,8 +2340,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be London, GB, 284 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GN",
@@ -1499,8 +2363,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3327 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GW",
@@ -1515,8 +2386,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3346 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "GY",
@@ -1531,8 +2409,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 3231 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "HT",
@@ -1547,8 +2432,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1109 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "HM",
@@ -1563,8 +2455,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 4788 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "VA",
@@ -1579,8 +2478,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 480 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "HN",
@@ -1595,8 +2501,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1368 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "HK",
@@ -1610,9 +2523,25 @@
    "can_claim_domestic": false,
    "measured": true,
    "domains": 10,
-   "reachable": 6,
-   "maturity": 62.2,
-   "note": "No domestic region. Measured from Seoul, KR, 2066 km away. Describes a foreign client's view, not a citizen's."
+   "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "icn",
+     "city": "Seoul",
+     "country": "KR",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
+   "maturity": 62.4,
+   "accessibility": 95.8,
+   "security": 70.0,
+   "median_ttfb_ms": 1671,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "HU",
@@ -1627,8 +2556,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Warsaw, PL, 583 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "IS",
@@ -1643,8 +2579,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Manchester, GB, 1553 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "IN",
@@ -1657,10 +2600,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 109,
-   "reachable": 52,
-   "maturity": 53.1,
-   "note": "Measured from Bangalore."
+   "domains": 97,
+   "reachable": 44,
+   "urls": 44,
+   "domestic_domains": 97,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "blr",
+     "city": "Bangalore",
+     "country": "IN",
+     "domains": 97,
+     "reachable": 44,
+     "domestic": true
+    }
+   ],
+   "maturity": 54.3,
+   "accessibility": 88.3,
+   "security": 28.5,
+   "median_ttfb_ms": 885,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "ID",
@@ -1675,8 +2634,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "sgp",
+     "city": "Singapore",
+     "country": "SG",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 55.5,
-   "note": "No domestic region. Measured from Singapore, SG, 1931 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 81.2,
+   "security": 12.5,
+   "median_ttfb_ms": 586,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "IR",
@@ -1691,8 +2666,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 1713 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "IQ",
@@ -1707,8 +2689,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 868 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "IE",
@@ -1723,8 +2712,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "man",
+     "city": "Manchester",
+     "country": "GB",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 60.4,
-   "note": "No domestic region. Measured from Manchester, GB, 390 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 95.0,
+   "security": 50.0,
+   "median_ttfb_ms": 464,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "IM",
@@ -1739,8 +2744,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Manchester, GB, 170 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "IL",
@@ -1753,10 +2765,34 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 89,
-   "reachable": 33,
-   "maturity": 55.4,
-   "note": "Measured from Tel Aviv."
+   "domains": 82,
+   "reachable": 28,
+   "urls": 20,
+   "domestic_domains": 72,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "tlv",
+     "city": "Tel Aviv",
+     "country": "IL",
+     "domains": 72,
+     "reachable": 23,
+     "domestic": true
+    },
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 5,
+     "domestic": false
+    }
+   ],
+   "maturity": 55.5,
+   "accessibility": 83.2,
+   "security": 31.4,
+   "median_ttfb_ms": 622,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "IT",
@@ -1771,8 +2807,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "Domestic region in Milan; not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "A domestic cloud region is available. No measurements in this release."
   },
   {
    "code": "JM",
@@ -1787,8 +2830,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 907 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "JP",
@@ -1801,10 +2851,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 15,
-   "maturity": 57.0,
-   "note": "Measured from Osaka."
+   "domains": 78,
+   "reachable": 13,
+   "urls": 13,
+   "domestic_domains": 78,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "itm",
+     "city": "Osaka",
+     "country": "JP",
+     "domains": 78,
+     "reachable": 13,
+     "domestic": true
+    }
+   ],
+   "maturity": 58.7,
+   "accessibility": 86.2,
+   "security": 28.1,
+   "median_ttfb_ms": 257,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "JE",
@@ -1819,8 +2885,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be London, GB, 292 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "JO",
@@ -1835,8 +2908,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 59.3,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 167 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 87.5,
+   "security": 40.0,
+   "median_ttfb_ms": 1831,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "KZ",
@@ -1851,8 +2940,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "del",
+     "city": "Delhi NCR",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Delhi NCR, IN, 2298 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "KE",
@@ -1867,8 +2972,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 31.1,
-   "note": "No domestic region. Measured from Johannesburg, ZA, 3209 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 72.3,
+   "security": 12.5,
+   "median_ttfb_ms": 7555,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "KI",
@@ -1883,8 +3004,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Honolulu, US, 3852 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "KP",
@@ -1899,8 +3027,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Seoul, KR, 280 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "KR",
@@ -1914,9 +3049,25 @@
    "can_claim_domestic": true,
    "measured": true,
    "domains": 79,
-   "reachable": 27,
-   "maturity": 57.7,
-   "note": "Measured from Seoul."
+   "reachable": 22,
+   "urls": 22,
+   "domestic_domains": 79,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "icn",
+     "city": "Seoul",
+     "country": "KR",
+     "domains": 79,
+     "reachable": 22,
+     "domestic": true
+    }
+   ],
+   "maturity": 58.9,
+   "accessibility": 88.0,
+   "security": 18.2,
+   "median_ttfb_ms": 425,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "KW",
@@ -1931,8 +3082,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "bom",
+     "city": "Mumbai",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 46.1,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 1089 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 95.0,
+   "security": 0.0,
+   "median_ttfb_ms": 1566,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "KG",
@@ -1947,8 +3114,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Delhi NCR, IN, 1393 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "LA",
@@ -1963,8 +3137,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Singapore, SG, 1862 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "LV",
@@ -1979,8 +3160,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "sto",
+     "city": "Stockholm",
+     "country": "SE",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 71.3,
-   "note": "No domestic region. Measured from Stockholm, SE, 479 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 84.5,
+   "security": 60.0,
+   "median_ttfb_ms": 362,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "LB",
@@ -1995,8 +3192,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 6,
+   "urls": 6,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 6,
+     "domestic": false
+    }
+   ],
    "maturity": 46.1,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 211 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 86.8,
+   "security": 10.0,
+   "median_ttfb_ms": 1508,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "LS",
@@ -2011,8 +3224,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 370 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "LR",
@@ -2027,8 +3247,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3814 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "LY",
@@ -2043,8 +3270,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 1810 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "LI",
@@ -2059,8 +3293,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 192 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "LT",
@@ -2075,8 +3316,24 @@
    "measured": true,
    "domains": 6,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 6,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 6,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Warsaw, PL, 369 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "LU",
@@ -2091,8 +3348,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "fra",
+     "city": "Frankfurt",
+     "country": "DE",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
    "maturity": 72.3,
-   "note": "No domestic region. Measured from Frankfurt, DE, 189 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 87.1,
+   "security": 77.5,
+   "median_ttfb_ms": 986,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "MO",
@@ -2107,8 +3380,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "icn",
+     "city": "Seoul",
+     "country": "KR",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 54.9,
-   "note": "No domestic region. Measured from Seoul, KR, 2114 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 95.0,
+   "security": 0.0,
+   "median_ttfb_ms": 1872,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "MG",
@@ -2123,8 +3412,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 2059 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MW",
@@ -2139,8 +3435,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 1545 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MY",
@@ -2155,8 +3458,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "sgp",
+     "city": "Singapore",
+     "country": "SG",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 48.8,
-   "note": "No domestic region. Measured from Singapore, SG, 976 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 68.7,
+   "security": 27.5,
+   "median_ttfb_ms": 546,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "MV",
@@ -2171,8 +3490,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Bangalore, IN, 1192 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "ML",
@@ -2187,8 +3513,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 2602 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MT",
@@ -2203,8 +3536,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 1153 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MH",
@@ -2219,8 +3559,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Honolulu, US, 3895 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MQ",
@@ -2235,8 +3582,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2354 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MR",
@@ -2251,8 +3605,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 2402 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MU",
@@ -2267,8 +3628,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 6,
+   "urls": 6,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 6,
+     "domestic": false
+    }
+   ],
    "maturity": 48.2,
-   "note": "No domestic region. Measured from Johannesburg, ZA, 3087 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 76.0,
+   "security": 31.7,
+   "median_ttfb_ms": 1030,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "YT",
@@ -2283,8 +3660,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 2334 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MX",
@@ -2298,9 +3682,25 @@
    "can_claim_domestic": true,
    "measured": true,
    "domains": 79,
-   "reachable": 33,
-   "maturity": 55.5,
-   "note": "Measured from Mexico City."
+   "reachable": 32,
+   "urls": 32,
+   "domestic_domains": 79,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "mex",
+     "city": "Mexico City",
+     "country": "MX",
+     "domains": 79,
+     "reachable": 32,
+     "domestic": true
+    }
+   ],
+   "maturity": 55.9,
+   "accessibility": 84.8,
+   "security": 28.9,
+   "median_ttfb_ms": 678,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "FM",
@@ -2315,8 +3715,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tokyo, JP, 3716 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MD",
@@ -2331,8 +3738,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 7,
+   "urls": 7,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 7,
+     "domestic": false
+    }
+   ],
    "maturity": 60.4,
-   "note": "No domestic region. Measured from Warsaw, PL, 816 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 86.6,
+   "security": 30.7,
+   "median_ttfb_ms": 686,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "MC",
@@ -2347,8 +3770,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 246 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MN",
@@ -2363,8 +3793,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "icn",
+     "city": "Seoul",
+     "country": "KR",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
    "maturity": 41.2,
-   "note": "No domestic region. Measured from Seoul, KR, 2017 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 80.0,
+   "security": 0.0,
+   "median_ttfb_ms": 1664,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "ME",
@@ -2379,8 +3825,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 873 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MS",
@@ -2395,8 +3848,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2119 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MA",
@@ -2411,8 +3871,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "mad",
+     "city": "Madrid",
+     "country": "ES",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 61.9,
-   "note": "No domestic region. Measured from Madrid, ES, 941 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 78.2,
+   "security": 30.0,
+   "median_ttfb_ms": 679,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "MZ",
@@ -2427,8 +3903,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 1135 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MM",
@@ -2443,8 +3926,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Delhi NCR, IN, 2212 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "NA",
@@ -2459,8 +3949,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Johannesburg, ZA, 1210 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "NR",
@@ -2475,8 +3981,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 4058 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "NP",
@@ -2491,8 +4004,24 @@
    "measured": true,
    "domains": 18,
    "reachable": 8,
+   "urls": 8,
+   "domestic_domains": 0,
+   "nearest_domains": 18,
+   "observed_probes": [
+    {
+     "region": "del",
+     "city": "Delhi NCR",
+     "country": "IN",
+     "domains": 18,
+     "reachable": 8,
+     "domestic": false
+    }
+   ],
    "maturity": 45.4,
-   "note": "No domestic region. Measured from Delhi NCR, IN, 669 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 88.8,
+   "security": 18.8,
+   "median_ttfb_ms": 1302,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "NL",
@@ -2505,10 +4034,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 21,
-   "maturity": 79.5,
-   "note": "Measured from Amsterdam."
+   "domains": 74,
+   "reachable": 20,
+   "urls": 19,
+   "domestic_domains": 74,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "ams",
+     "city": "Amsterdam",
+     "country": "NL",
+     "domains": 74,
+     "reachable": 20,
+     "domestic": true
+    }
+   ],
+   "maturity": 79.0,
+   "accessibility": 89.6,
+   "security": 85.8,
+   "median_ttfb_ms": 332,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "NC",
@@ -2523,8 +4068,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 1983 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "NZ",
@@ -2539,8 +4091,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 3,
+   "urls": 3,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "syd",
+     "city": "Sydney",
+     "country": "AU",
+     "domains": 10,
+     "reachable": 3,
+     "domestic": false
+    }
+   ],
    "maturity": 63.1,
-   "note": "No domestic region. Measured from Sydney, AU, 2154 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 84.9,
+   "security": 83.3,
+   "median_ttfb_ms": 1756,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "NI",
@@ -2555,8 +4123,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1509 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "NE",
@@ -2571,8 +4146,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 2939 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "NG",
@@ -2587,8 +4169,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "mad",
+     "city": "Madrid",
+     "country": "ES",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
    "maturity": 46.9,
-   "note": "No domestic region. Measured from Madrid, ES, 3572 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 83.8,
+   "security": 32.5,
+   "median_ttfb_ms": 1824,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "NU",
@@ -2603,8 +4201,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 4175 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "NF",
@@ -2619,8 +4224,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 1673 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MK",
@@ -2635,8 +4247,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 1095 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MP",
@@ -2651,8 +4270,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tokyo, JP, 2359 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "NO",
@@ -2667,8 +4293,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Stockholm, SE, 533 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "OM",
@@ -2683,8 +4316,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "bom",
+     "city": "Mumbai",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Mumbai, IN, 1673 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "PK",
@@ -2699,8 +4348,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "del",
+     "city": "Delhi NCR",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 37.5,
-   "note": "No domestic region. Measured from Delhi NCR, IN, 715 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 79.5,
+   "security": 10.0,
+   "median_ttfb_ms": 3891,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "PW",
@@ -2715,8 +4380,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Osaka, JP, 3026 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "PS",
@@ -2731,8 +4403,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 39 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "PA",
@@ -2747,8 +4426,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1868 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "PG",
@@ -2763,8 +4449,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 3132 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "PY",
@@ -2779,8 +4472,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be São Paulo, BR, 1166 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "PE",
@@ -2795,8 +4495,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "scl",
+     "city": "Santiago",
+     "country": "CL",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 64.3,
-   "note": "No domestic region. Measured from Santiago, CL, 2658 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 86.4,
+   "security": 45.0,
+   "median_ttfb_ms": 1567,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "PH",
@@ -2811,8 +4527,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "sgp",
+     "city": "Singapore",
+     "country": "SG",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 52.9,
-   "note": "No domestic region. Measured from Singapore, SG, 2389 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 84.2,
+   "security": 50.0,
+   "median_ttfb_ms": 992,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "PN",
@@ -2827,8 +4559,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Santiago, CL, 5760 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "PL",
@@ -2841,10 +4580,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 34,
-   "maturity": 63.3,
-   "note": "Measured from Warsaw."
+   "domains": 76,
+   "reachable": 33,
+   "urls": 33,
+   "domestic_domains": 76,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 76,
+     "reachable": 33,
+     "domestic": true
+    }
+   ],
+   "maturity": 62.9,
+   "accessibility": 87.0,
+   "security": 40.9,
+   "median_ttfb_ms": 403,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "PT",
@@ -2858,9 +4613,25 @@
    "can_claim_domestic": false,
    "measured": true,
    "domains": 10,
-   "reachable": 4,
-   "maturity": 65.2,
-   "note": "No domestic region. Measured from Madrid, ES, 380 km away. Describes a foreign client's view, not a citizen's."
+   "reachable": 3,
+   "urls": 3,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "mad",
+     "city": "Madrid",
+     "country": "ES",
+     "domains": 10,
+     "reachable": 3,
+     "domestic": false
+    }
+   ],
+   "maturity": 71.7,
+   "accessibility": 91.2,
+   "security": 56.7,
+   "median_ttfb_ms": 1065,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "PR",
@@ -2875,8 +4646,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1653 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "QA",
@@ -2891,8 +4669,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "bom",
+     "city": "Mumbai",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 71.3,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 1767 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 78.3,
+   "security": 87.5,
+   "median_ttfb_ms": 2833,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "RO",
@@ -2907,8 +4701,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
    "maturity": 49.9,
-   "note": "No domestic region. Measured from Warsaw, PL, 748 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 78.9,
+   "security": 13.8,
+   "median_ttfb_ms": 594,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "RU",
@@ -2923,8 +4733,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "icn",
+     "city": "Seoul",
+     "country": "KR",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 39.8,
-   "note": "No domestic region. Measured from Seoul, KR, 3128 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 95.0,
+   "security": 25.0,
+   "median_ttfb_ms": 5519,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "RW",
@@ -2939,8 +4765,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 2699 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "RE",
@@ -2955,8 +4788,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 2852 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "BL",
@@ -2971,8 +4811,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1996 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SH",
@@ -2987,8 +4834,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 3667 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "KN",
@@ -3003,8 +4857,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2039 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "LC",
@@ -3019,8 +4880,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2400 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "MF",
@@ -3035,8 +4903,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1958 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "PM",
@@ -3051,8 +4926,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be New Jersey, US, 1589 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "VC",
@@ -3067,8 +4949,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2430 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "WS",
@@ -3083,8 +4972,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Honolulu, US, 4200 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SM",
@@ -3099,8 +4995,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 309 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "ST",
@@ -3115,8 +5018,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Johannesburg, ZA, 3772 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SA",
@@ -3131,8 +5041,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "bom",
+     "city": "Mumbai",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 1270 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "SN",
@@ -3147,8 +5073,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3102 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "RS",
@@ -3162,9 +5095,25 @@
    "can_claim_domestic": false,
    "measured": true,
    "domains": 10,
-   "reachable": 5,
-   "maturity": 52.0,
-   "note": "No domestic region. Measured from Warsaw, PL, 912 km away. Describes a foreign client's view, not a citizen's."
+   "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
+   "maturity": 53.6,
+   "accessibility": 81.8,
+   "security": 17.5,
+   "median_ttfb_ms": 669,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "SC",
@@ -3179,8 +5128,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Bangalore, IN, 3129 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SL",
@@ -3195,8 +5151,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3637 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SG",
@@ -3211,8 +5174,24 @@
    "measured": true,
    "domains": 79,
    "reachable": 11,
+   "urls": 11,
+   "domestic_domains": 79,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "sgp",
+     "city": "Singapore",
+     "country": "SG",
+     "domains": 79,
+     "reachable": 11,
+     "domestic": true
+    }
+   ],
    "maturity": 59.0,
-   "note": "Measured from Singapore."
+   "accessibility": 91.8,
+   "security": 59.1,
+   "median_ttfb_ms": 1007,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "SX",
@@ -3227,8 +5206,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1963 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SK",
@@ -3243,8 +5229,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
    "maturity": 61.0,
-   "note": "No domestic region. Measured from Warsaw, PL, 403 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 88.2,
+   "security": 42.5,
+   "median_ttfb_ms": 865,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "SI",
@@ -3259,8 +5261,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 439 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SB",
@@ -3275,8 +5284,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 2989 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SO",
@@ -3291,8 +5307,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Mumbai, IN, 2760 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "ZA",
@@ -3306,9 +5329,25 @@
    "can_claim_domestic": true,
    "measured": true,
    "domains": 79,
-   "reachable": 23,
-   "maturity": 50.4,
-   "note": "Measured from Johannesburg."
+   "reachable": 21,
+   "urls": 21,
+   "domestic_domains": 79,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 79,
+     "reachable": 21,
+     "domestic": true
+    }
+   ],
+   "maturity": 50.5,
+   "accessibility": 83.3,
+   "security": 30.7,
+   "median_ttfb_ms": 722,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "GS",
@@ -3323,8 +5362,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Santiago, CL, 3534 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SS",
@@ -3339,8 +5385,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 2835 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "ES",
@@ -3353,10 +5406,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 79,
-   "reachable": 18,
-   "maturity": 66.1,
-   "note": "Measured from Madrid."
+   "domains": 72,
+   "reachable": 16,
+   "urls": 16,
+   "domestic_domains": 72,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "mad",
+     "city": "Madrid",
+     "country": "ES",
+     "domains": 72,
+     "reachable": 16,
+     "domestic": true
+    }
+   ],
+   "maturity": 68.6,
+   "accessibility": 87.2,
+   "security": 50.6,
+   "median_ttfb_ms": 462,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "LK",
@@ -3370,9 +5439,25 @@
    "can_claim_domestic": false,
    "measured": true,
    "domains": 10,
-   "reachable": 8,
-   "maturity": 43.9,
-   "note": "No domestic region. Measured from Bangalore, IN, 764 km away. Describes a foreign client's view, not a citizen's."
+   "reachable": 7,
+   "urls": 7,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "blr",
+     "city": "Bangalore",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 7,
+     "domestic": false
+    }
+   ],
+   "maturity": 45.2,
+   "accessibility": 80.1,
+   "security": 25.0,
+   "median_ttfb_ms": 2116,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "SD",
@@ -3387,8 +5472,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 1963 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SR",
@@ -3403,8 +5495,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be São Paulo, BR, 3223 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SJ",
@@ -3419,8 +5518,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Stockholm, SE, 2104 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SE",
@@ -3435,8 +5541,24 @@
    "measured": true,
    "domains": 4,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 4,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "sto",
+     "city": "Stockholm",
+     "country": "SE",
+     "domains": 4,
+     "reachable": 4,
+     "domestic": true
+    }
+   ],
    "maturity": 72.2,
-   "note": "Measured from Stockholm."
+   "accessibility": 86.1,
+   "security": 58.8,
+   "median_ttfb_ms": 240,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "CH",
@@ -3451,8 +5573,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 191 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "SY",
@@ -3467,8 +5596,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 438 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TW",
@@ -3483,8 +5619,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "icn",
+     "city": "Seoul",
+     "country": "KR",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Seoul, KR, 1625 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "TJ",
@@ -3499,8 +5651,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Delhi NCR, IN, 1290 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TZ",
@@ -3515,8 +5674,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 53.1,
-   "note": "No domestic region. Measured from Johannesburg, ZA, 2366 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 84.5,
+   "security": 17.5,
+   "median_ttfb_ms": 1295,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "TH",
@@ -3531,8 +5706,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 1,
+   "urls": 1,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "sgp",
+     "city": "Singapore",
+     "country": "SG",
+     "domains": 10,
+     "reachable": 1,
+     "domestic": false
+    }
+   ],
    "maturity": 52.4,
-   "note": "No domestic region. Measured from Singapore, SG, 1554 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 83.1,
+   "security": 25.0,
+   "median_ttfb_ms": 1354,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "TL",
@@ -3547,8 +5738,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Singapore, SG, 2678 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TG",
@@ -3563,8 +5761,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 3635 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TK",
@@ -3579,8 +5784,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Honolulu, US, 3716 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TO",
@@ -3595,8 +5807,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 3667 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TT",
@@ -3611,8 +5830,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2610 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TN",
@@ -3627,8 +5853,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Milan, IT, 1279 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TM",
@@ -3643,8 +5876,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Delhi NCR, IN, 2019 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TC",
@@ -3659,8 +5899,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 969 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TV",
@@ -3675,8 +5922,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 3979 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "TR",
@@ -3691,8 +5945,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 54.8,
-   "note": "No domestic region. Measured from Tel Aviv, IL, 767 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 82.3,
+   "security": 25.0,
+   "median_ttfb_ms": 1731,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "UG",
@@ -3707,8 +5977,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 7,
+   "urls": 7,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 7,
+     "domestic": false
+    }
+   ],
    "maturity": 54.2,
-   "note": "No domestic region. Measured from Johannesburg, ZA, 3055 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 79.5,
+   "security": 32.1,
+   "median_ttfb_ms": 823,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "UA",
@@ -3723,8 +6009,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 3,
+   "urls": 3,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "waw",
+     "city": "Warsaw",
+     "country": "PL",
+     "domains": 10,
+     "reachable": 3,
+     "domestic": false
+    }
+   ],
    "maturity": 50.6,
-   "note": "No domestic region. Measured from Warsaw, PL, 853 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 82.0,
+   "security": 0.0,
+   "median_ttfb_ms": 1113,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "AE",
@@ -3739,8 +6041,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "bom",
+     "city": "Mumbai",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 0,
+     "domestic": false
+    }
+   ],
    "maturity": null,
-   "note": "No domestic region. Measured from Mumbai, IN, 2027 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "GB",
@@ -3755,8 +6073,24 @@
    "measured": true,
    "domains": 99,
    "reachable": 20,
+   "urls": 20,
+   "domestic_domains": 99,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "lhr",
+     "city": "London",
+     "country": "GB",
+     "domains": 99,
+     "reachable": 20,
+     "domestic": true
+    }
+   ],
    "maturity": 69.5,
-   "note": "Measured from London."
+   "accessibility": 90.1,
+   "security": 68.2,
+   "median_ttfb_ms": 241,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "US",
@@ -3769,10 +6103,26 @@
    "distance_km": 0,
    "can_claim_domestic": true,
    "measured": true,
-   "domains": 99,
-   "reachable": 42,
-   "maturity": 57.0,
-   "note": "Measured from Atlanta."
+   "domains": 98,
+   "reachable": 36,
+   "urls": 36,
+   "domestic_domains": 98,
+   "nearest_domains": 0,
+   "observed_probes": [
+    {
+     "region": "atl",
+     "city": "Atlanta",
+     "country": "US",
+     "domains": 98,
+     "reachable": 36,
+     "domestic": true
+    }
+   ],
+   "maturity": 57.7,
+   "accessibility": 88.3,
+   "security": 49.4,
+   "median_ttfb_ms": 574,
+   "note": "A domestic cloud region is available. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "UM",
@@ -3787,8 +6137,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tokyo, JP, 3201 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "UY",
@@ -3803,8 +6160,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 4,
+   "urls": 4,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "scl",
+     "city": "Santiago",
+     "country": "CL",
+     "domains": 10,
+     "reachable": 4,
+     "domestic": false
+    }
+   ],
    "maturity": 62.8,
-   "note": "No domestic region. Measured from Santiago, CL, 1367 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 81.0,
+   "security": 78.8,
+   "median_ttfb_ms": 5260,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "UZ",
@@ -3819,8 +6192,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "del",
+     "city": "Delhi NCR",
+     "country": "IN",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 64.3,
-   "note": "No domestic region. Measured from Delhi NCR, IN, 1827 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 86.3,
+   "security": 82.5,
+   "median_ttfb_ms": 4137,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "VU",
@@ -3835,8 +6224,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 2542 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "VE",
@@ -3851,8 +6247,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 2485 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "VN",
@@ -3867,8 +6270,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 3,
+   "urls": 3,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "sgp",
+     "city": "Singapore",
+     "country": "SG",
+     "domains": 10,
+     "reachable": 3,
+     "domestic": false
+    }
+   ],
    "maturity": 44.6,
-   "note": "No domestic region. Measured from Singapore, SG, 1652 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 83.5,
+   "security": 0.0,
+   "median_ttfb_ms": 1466,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "VG",
@@ -3883,8 +6302,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1803 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "VI",
@@ -3899,8 +6325,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Miami, US, 1782 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "WF",
@@ -3915,8 +6348,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Sydney, AU, 4005 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "EH",
@@ -3931,8 +6371,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Madrid, ES, 1995 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "YE",
@@ -3947,8 +6394,15 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Tel Aviv, IL, 2325 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
   },
   {
    "code": "ZM",
@@ -3963,8 +6417,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 2,
+   "urls": 2,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 2,
+     "domestic": false
+    }
+   ],
    "maturity": 51.4,
-   "note": "No domestic region. Measured from Johannesburg, ZA, 1263 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 87.8,
+   "security": 30.0,
+   "median_ttfb_ms": 1348,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "ZW",
@@ -3979,8 +6449,24 @@
    "measured": true,
    "domains": 10,
    "reachable": 6,
+   "urls": 6,
+   "domestic_domains": 0,
+   "nearest_domains": 10,
+   "observed_probes": [
+    {
+     "region": "jnb",
+     "city": "Johannesburg",
+     "country": "ZA",
+     "domains": 10,
+     "reachable": 6,
+     "domestic": false
+    }
+   ],
    "maturity": 42.8,
-   "note": "No domestic region. Measured from Johannesburg, ZA, 719 km away. Describes a foreign client's view, not a citizen's."
+   "accessibility": 84.8,
+   "security": 10.8,
+   "median_ttfb_ms": 1142,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. Results use the recorded probes below, which can differ from the current default."
   },
   {
    "code": "AX",
@@ -3995,11 +6481,417 @@
    "measured": false,
    "domains": 0,
    "reachable": 0,
+   "urls": 0,
+   "domestic_domains": 0,
+   "nearest_domains": 0,
+   "observed_probes": [],
    "maturity": null,
-   "note": "No domestic region. Nearest probe would be Stockholm, SE, 142 km away. Not yet measured."
+   "accessibility": null,
+   "security": null,
+   "median_ttfb_ms": null,
+   "note": "No domestic cloud region is available; the default is a foreign vantage. No measurements in this release."
+  }
+ ],
+ "probes": [
+  {
+   "id": "waw",
+   "city": "Warsaw",
+   "country": "PL",
+   "continent": "Europe",
+   "lat": 52.2,
+   "lon": 21.0,
+   "rows": 232,
+   "reachable": 85,
+   "targets": 17,
+   "used": true
+  },
+  {
+   "id": "jnb",
+   "city": "Johannesburg",
+   "country": "ZA",
+   "continent": "Africa",
+   "lat": -26.2,
+   "lon": 28.0,
+   "rows": 169,
+   "reachable": 47,
+   "targets": 10,
+   "used": true
+  },
+  {
+   "id": "icn",
+   "city": "Seoul",
+   "country": "KR",
+   "continent": "Asia",
+   "lat": 37.5,
+   "lon": 126.6,
+   "rows": 139,
+   "reachable": 32,
+   "targets": 7,
+   "used": true
+  },
+  {
+   "id": "sgp",
+   "city": "Singapore",
+   "country": "SG",
+   "continent": "Asia",
+   "lat": 1.3,
+   "lon": 103.8,
+   "rows": 129,
+   "reachable": 21,
+   "targets": 6,
+   "used": true
+  },
+  {
+   "id": "mad",
+   "city": "Madrid",
+   "country": "ES",
+   "continent": "Europe",
+   "lat": 40.4,
+   "lon": -3.7,
+   "rows": 122,
+   "reachable": 33,
+   "targets": 6,
+   "used": true
+  },
+  {
+   "id": "blr",
+   "city": "Bangalore",
+   "country": "IN",
+   "continent": "Asia",
+   "lat": 13.0,
+   "lon": 77.6,
+   "rows": 107,
+   "reachable": 51,
+   "targets": 2,
+   "used": true
+  },
+  {
+   "id": "lhr",
+   "city": "London",
+   "country": "GB",
+   "continent": "Europe",
+   "lat": 51.5,
+   "lon": -0.1,
+   "rows": 99,
+   "reachable": 20,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "atl",
+   "city": "Atlanta",
+   "country": "US",
+   "continent": "North America",
+   "lat": 33.7,
+   "lon": -84.4,
+   "rows": 98,
+   "reachable": 36,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "ams",
+   "city": "Amsterdam",
+   "country": "NL",
+   "continent": "Europe",
+   "lat": 52.4,
+   "lon": 4.9,
+   "rows": 84,
+   "reachable": 24,
+   "targets": 2,
+   "used": true
+  },
+  {
+   "id": "scl",
+   "city": "Santiago",
+   "country": "CL",
+   "continent": "South America",
+   "lat": -33.4,
+   "lon": -70.7,
+   "rows": 84,
+   "reachable": 32,
+   "targets": 4,
+   "used": true
+  },
+  {
+   "id": "mex",
+   "city": "Mexico City",
+   "country": "MX",
+   "continent": "North America",
+   "lat": 19.4,
+   "lon": -99.1,
+   "rows": 79,
+   "reachable": 32,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "itm",
+   "city": "Osaka",
+   "country": "JP",
+   "continent": "Asia",
+   "lat": 34.7,
+   "lon": 135.5,
+   "rows": 78,
+   "reachable": 13,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "cdg",
+   "city": "Paris",
+   "country": "FR",
+   "continent": "Europe",
+   "lat": 49.0,
+   "lon": 2.5,
+   "rows": 77,
+   "reachable": 15,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "tlv",
+   "city": "Tel Aviv",
+   "country": "IL",
+   "continent": "Asia",
+   "lat": 32.1,
+   "lon": 34.8,
+   "rows": 72,
+   "reachable": 23,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "fra",
+   "city": "Frankfurt",
+   "country": "DE",
+   "continent": "Europe",
+   "lat": 50.1,
+   "lon": 8.7,
+   "rows": 69,
+   "reachable": 13,
+   "targets": 2,
+   "used": true
+  },
+  {
+   "id": "yto",
+   "city": "Toronto",
+   "country": "CA",
+   "continent": "North America",
+   "lat": 43.7,
+   "lon": -79.4,
+   "rows": 67,
+   "reachable": 17,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "del",
+   "city": "Delhi NCR",
+   "country": "IN",
+   "continent": "Asia",
+   "lat": 28.6,
+   "lon": 77.2,
+   "rows": 66,
+   "reachable": 13,
+   "targets": 5,
+   "used": true
+  },
+  {
+   "id": "sao",
+   "city": "São Paulo",
+   "country": "BR",
+   "continent": "South America",
+   "lat": -23.5,
+   "lon": -46.6,
+   "rows": 63,
+   "reachable": 20,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "bom",
+   "city": "Mumbai",
+   "country": "IN",
+   "continent": "Asia",
+   "lat": 19.1,
+   "lon": 72.9,
+   "rows": 60,
+   "reachable": 6,
+   "targets": 6,
+   "used": true
+  },
+  {
+   "id": "mel",
+   "city": "Melbourne",
+   "country": "AU",
+   "continent": "Australia",
+   "lat": -37.8,
+   "lon": 145.0,
+   "rows": 54,
+   "reachable": 21,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "sto",
+   "city": "Stockholm",
+   "country": "SE",
+   "continent": "Europe",
+   "lat": 59.3,
+   "lon": 18.1,
+   "rows": 23,
+   "reachable": 7,
+   "targets": 3,
+   "used": true
+  },
+  {
+   "id": "mia",
+   "city": "Miami",
+   "country": "US",
+   "continent": "North America",
+   "lat": 25.8,
+   "lon": -80.2,
+   "rows": 20,
+   "reachable": 7,
+   "targets": 2,
+   "used": true
+  },
+  {
+   "id": "man",
+   "city": "Manchester",
+   "country": "GB",
+   "continent": "Europe",
+   "lat": 53.5,
+   "lon": -2.2,
+   "rows": 10,
+   "reachable": 2,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "syd",
+   "city": "Sydney",
+   "country": "AU",
+   "continent": "Australia",
+   "lat": -33.9,
+   "lon": 151.2,
+   "rows": 10,
+   "reachable": 3,
+   "targets": 1,
+   "used": true
+  },
+  {
+   "id": "dfw",
+   "city": "Dallas",
+   "country": "US",
+   "continent": "North America",
+   "lat": 32.8,
+   "lon": -96.8,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
+  },
+  {
+   "id": "ewr",
+   "city": "New Jersey",
+   "country": "US",
+   "continent": "North America",
+   "lat": 40.7,
+   "lon": -74.2,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
+  },
+  {
+   "id": "hnl",
+   "city": "Honolulu",
+   "country": "US",
+   "continent": "North America",
+   "lat": 21.3,
+   "lon": -157.9,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
+  },
+  {
+   "id": "lax",
+   "city": "Los Angeles",
+   "country": "US",
+   "continent": "North America",
+   "lat": 34.1,
+   "lon": -118.2,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
+  },
+  {
+   "id": "mxp",
+   "city": "Milan",
+   "country": "IT",
+   "continent": "Europe",
+   "lat": 45.5,
+   "lon": 9.2,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
+  },
+  {
+   "id": "nrt",
+   "city": "Tokyo",
+   "country": "JP",
+   "continent": "Asia",
+   "lat": 35.7,
+   "lon": 139.7,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
+  },
+  {
+   "id": "ord",
+   "city": "Chicago",
+   "country": "US",
+   "continent": "North America",
+   "lat": 41.9,
+   "lon": -87.6,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
+  },
+  {
+   "id": "sea",
+   "city": "Seattle",
+   "country": "US",
+   "continent": "North America",
+   "lat": 47.6,
+   "lon": -122.3,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
+  },
+  {
+   "id": "sjc",
+   "city": "Silicon Valley",
+   "country": "US",
+   "continent": "North America",
+   "lat": 37.3,
+   "lon": -121.9,
+   "rows": 0,
+   "reachable": 0,
+   "targets": 0,
+   "used": false
   }
  ],
  "regions_total": 33,
+ "regions_used": 24,
  "regions_countries": 20,
- "max_nearest_km": 6000
+ "max_nearest_km": 6000.0
 }

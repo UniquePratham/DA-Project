@@ -16,6 +16,10 @@ form fields to fail, so an empty page scored 90.0 on accessibility — higher th
 the population mean. An empty document is not accessible; it is unmeasurable.
 Those rows keep their latency and status but lose every content score.
 
+**Probe-country codes.** Older foreign-probe jobs put the upper-case region ID
+in ``probe_region_country``. Resolve those legacy labels through the catalogue;
+keep the raw log unchanged and reject unexplained provenance disagreements.
+
 Usage:
     python scripts/build_canonical_dataset.py
 """
@@ -27,10 +31,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO))
 
 import pandas as pd  # noqa: E402
 
-from global_dataset import GLOBAL_CSV, read_global, reachable  # noqa: E402
+from global_dataset import RAW_CSV, read_global, reachable  # noqa: E402
+from services.infrastructure.catalog import load_catalog, regions_from_catalog  # noqa: E402
 
 OUT = REPO / "data" / "real" / "global_measurements_canonical.csv"
 
@@ -54,8 +60,24 @@ CONTENT_COLUMNS = (
 )
 
 
+def normalize_probe_provenance(df: pd.DataFrame) -> pd.DataFrame:
+    regions = regions_from_catalog(load_catalog())
+    expected = df["probe_region"].map({r.id: r.country for r in regions})
+    legacy = df["probe_region"].str.upper()
+    recorded = df["probe_region_country"]
+    invalid = expected.isna() | ~((recorded == expected) | (recorded == legacy))
+    if invalid.any():
+        bad = df.loc[invalid, ["probe_region", "probe_region_country"]].drop_duplicates()
+        raise ValueError(f"Unresolved probe provenance: {bad.to_dict('records')}")
+    if not (df["domestic_probe"] == (df["probe_country"] == expected)).all():
+        raise ValueError("Domestic flags disagree with catalogue probe countries")
+    normalized = df.copy()
+    normalized["probe_region_country"] = expected
+    return normalized
+
+
 def main() -> int:
-    raw = read_global(GLOBAL_CSV)
+    raw = read_global(RAW_CSV)
     print(f"raw rows            {len(raw):,}")
     print(f"raw distinct hosts  {raw['domain_name'].nunique():,}")
 
@@ -79,6 +101,10 @@ def main() -> int:
         df.loc[empty, "measurement_reason"] = "HTTP 200 with an empty body"
         for column in CONTENT_COLUMNS:
             df.loc[empty, column] = pd.NA
+
+    before = df["probe_region_country"].copy()
+    df = normalize_probe_provenance(df)
+    print(f"probe codes repaired {int((before != df['probe_region_country']).sum()):,}")
 
     # ---- 3. verify the result -------------------------------------------
     live_after = reachable(df)

@@ -1107,6 +1107,23 @@ a:hover {
   letter-spacing: 0;
 }
 
+.dossier__probe {
+  margin-top: var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule-faint);
+}
+
+.dossier__probe-v {
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--ink);
+  margin-top: 0.2rem;
+}
+
+.dossier__probe-v .muted {
+  margin-left: 0.4rem;
+}
+
 /* Meter rows */
 .meters {
   margin-top: var(--s4);
@@ -2395,6 +2412,65 @@ a:hover {
   border-top: 1px dashed var(--oxide);
 }
 
+/* Probe infrastructure. Probes are the instrument, not the finding, so they
+   sit below the coverage encoding: a small ringed dot in ink at reduced
+   weight, and a hollow ring for a catalogue region this release did not use. */
+.world-probe__dot {
+  fill: var(--paper-2);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+
+.world-probes {
+  pointer-events: none;
+}
+
+.world-marker-group.is-hidden {
+  display: none;
+}
+
+.world-probe__halo {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.world-probe:not(.is-used) .world-probe__dot {
+  fill: none;
+  stroke: var(--ink-4);
+  stroke-width: 1;
+}
+
+.world-probe:not(.is-used) .world-probe__halo {
+  opacity: 0;
+}
+
+#probe-table tr.is-unused td {
+  color: var(--ink-3);
+}
+
+#probe-table tr.is-unused code {
+  color: var(--ink-3);
+}
+
+.world-legend__probe {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--paper-2);
+  border: 1.4px solid var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ink) 22%, transparent);
+}
+
+.world-legend__probe--unused {
+  background: none;
+  border-color: var(--ink-4);
+  box-shadow: none;
+}
+
 .world-filters {
   display: flex;
   flex-wrap: wrap;
@@ -2641,4 +2717,10 @@ a:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .world-country { transition: none; }
+}
+
+#view-world :is(.dossier__k, .table th, .ledger th) {
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
 }

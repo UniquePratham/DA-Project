@@ -101,6 +101,7 @@ def test_package_and_csv_agree():
     assert len(csv) == len(pkg)
     assert set(csv["domain_name"]) == set(pkg["domain_name"])
     assert csv["probe_country"].nunique() == pkg["probe_country"].nunique()
+    assert csv["probe_region_country"].tolist() == pkg["probe_region_country"].tolist()
 
 
 def test_package_vantage_matches_csv():
@@ -190,7 +191,7 @@ def test_dashboard_bundle_counts_rows_not_percentages():
 
 
 def test_world_bundle_agrees_with_the_dataset():
-    """Every measured country must be marked measured in the world bundle."""
+    """World totals and country figures must use the canonical release."""
     import json
 
     world = json.loads((REPO / "dashboard" / "static" / "world.json").read_text(encoding="utf-8"))
@@ -200,11 +201,106 @@ def test_world_bundle_agrees_with_the_dataset():
     flagged = {c["code"] for c in world["countries"] if c["measured"]}
     assert flagged == measured
     assert len(flagged) == 82
+    assert world["total_domains"] == len(df)
+    assert world["reachable_domains"] == len(reachable(df))
+    assert world["resolved_urls"] == reachable(df)["final_url"].nunique()
 
-    # A country with rows must carry its counts, not zeros.
     for c in world["countries"]:
-        if c["code"] in measured:
-            assert c["domains"] > 0, f"{c['code']} is measured but reports 0 domains"
+        group = df[df["probe_country"] == c["code"]]
+        up = reachable(group)
+        assert c["domains"] == len(group), c["code"]
+        assert c["reachable"] == len(up), c["code"]
+        assert c["urls"] == up["final_url"].nunique(), c["code"]
+        for field, column in (
+            ("accessibility", "sub_accessibility_score"),
+            ("security", "sub_security_headers_score"),
+            ("maturity", "observatory_maturity_score"),
+        ):
+            if up.empty:
+                assert c[field] is None, (c["code"], field)
+            else:
+                assert c[field] == round(float(up[column].mean()), 1), (c["code"], field)
+        assert c["median_ttfb_ms"] == (
+            round(float(up["sub_response_latency_ms"].median())) if len(up) else None
+        ), c["code"]
+
+
+def test_world_observed_probes_follow_measurement_records():
+    """A recommended probe cannot be substituted for a historical probe."""
+    from build_world_coverage import build
+
+    world = build()
+    df = read_global()
+    countries = {c["code"]: c for c in world["countries"]}
+    for code, group in df.groupby("probe_country"):
+        observed = {p["region"]: p for p in countries[code]["observed_probes"]}
+        assert set(observed) == set(group["probe_region"]), code
+        for region, rows in group.groupby("probe_region"):
+            p = observed[region]
+            assert p["domains"] == len(rows)
+            assert p["reachable"] == len(reachable(rows))
+            assert {p["country"]} == set(rows["probe_region_country"])
+            assert p["domestic"] == bool((rows["probe_country"] == p["country"]).all())
+    assert countries["GE"]["probe_region"] == "tlv"
+    assert {p["region"] for p in countries["GE"]["observed_probes"]} == {"waw"}
+    assert {p["domestic"] for p in countries["IL"]["observed_probes"]} == {True, False}
+
+
+def test_world_probe_usage_reconciles_with_canonical_rows():
+    from build_world_coverage import build
+
+    world = build()
+    df = read_global()
+    probes = {p["id"]: p for p in world["probes"]}
+    assert sum(p["rows"] for p in probes.values()) == len(df)
+    assert sum(p["reachable"] for p in probes.values()) == len(reachable(df))
+    for region, p in probes.items():
+        rows = df[df["probe_region"] == region]
+        assert p["rows"] == len(rows)
+        assert p["reachable"] == len(reachable(rows))
+        assert p["targets"] == rows["probe_country"].nunique()
+        assert p["used"] == (len(rows) > 0)
+        assert p["lat"] is not None and p["lon"] is not None
+
+
+def test_world_builder_rejects_unknown_observed_regions(monkeypatch):
+    import global_dataset
+    from build_world_coverage import build
+
+    rows = read_global().iloc[:1].copy()
+    rows["probe_region"] = "unmapped-region"
+    monkeypatch.setattr(global_dataset, "read_global", lambda: rows)
+    with pytest.raises(ValueError, match="unmapped-region"):
+        build()
+
+
+def test_canonical_probe_normalization_preserves_measurements():
+    from build_canonical_dataset import normalize_probe_provenance
+
+    source = pd.DataFrame({
+        "probe_country": ["NA", "IL"],
+        "probe_region": ["jnb", "waw"],
+        "probe_region_country": ["JNB", "WAW"],
+        "domestic_probe": [False, False],
+        "sub_response_latency_ms": [123.0, 456.0],
+    })
+    original = source.copy(deep=True)
+    normalized = normalize_probe_provenance(source)
+    pd.testing.assert_frame_equal(source, original)
+    pd.testing.assert_frame_equal(
+        normalized.drop(columns="probe_region_country"),
+        source.drop(columns="probe_region_country"),
+    )
+    assert normalized["probe_region_country"].tolist() == ["ZA", "PL"]
+
+
+def test_canonical_probe_normalization_rejects_unexplained_country():
+    from build_canonical_dataset import normalize_probe_provenance
+
+    source = read_global().iloc[:1].copy()
+    source["probe_region_country"] = "US"
+    with pytest.raises(ValueError, match="Unresolved probe provenance"):
+        normalize_probe_provenance(source)
 
 
 def test_world_map_covers_every_measured_country():
@@ -240,6 +336,21 @@ def test_world_map_separates_overlapping_markers():
     assert a["anchor_x"] == 100.0 and b["anchor_x"] == 101.0
     assert ((a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2) ** 0.5 >= 8.9
     assert "anchor_x" not in placed["ZZ"]
+
+
+def test_world_map_marker_fans_do_not_collide_with_other_clusters():
+    from itertools import combinations
+    from scripts.build_world_map import separate_overlapping_markers
+
+    markers = [
+        {"code": "AA", "x": 100.0, "y": 100.0},
+        {"code": "AB", "x": 101.0, "y": 100.0},
+        {"code": "BA", "x": 100.0, "y": 110.0},
+        {"code": "BB", "x": 101.0, "y": 110.0},
+    ]
+    placed = separate_overlapping_markers(markers)
+    for a, b in combinations(placed, 2):
+        assert ((a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2) ** 0.5 >= 8.9
 
 
 def test_canonical_release_has_one_row_per_host():
@@ -281,6 +392,7 @@ def test_canonical_release_refuses_to_score_an_empty_body():
 def test_dataset_audit_passes():
     """Run the full consistency audit as a test."""
     import subprocess
+    import os
 
     result = subprocess.run(
         [sys.executable, str(REPO / "scripts" / "audit_dataset.py")],
@@ -288,5 +400,6 @@ def test_dataset_audit_passes():
         text=True,
         encoding="utf-8",
         cwd=str(REPO),
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
     )
     assert result.returncode == 0, f"audit failed:\n{result.stdout[-3000:]}"

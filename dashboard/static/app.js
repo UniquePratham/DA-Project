@@ -77,9 +77,12 @@
 
     const note = $('#world-note');
     if (note && state.world) {
+      const w = state.world;
+      const measured = (w.countries || []).filter((c) => c.measured).length;
       note.textContent =
-        `${int(state.world.total_countries)} countries classified · ` +
-        `${int(g ? g.countries_measured : 0)} measured`;
+        `${int(w.total_countries)} geographies; ` +
+        `${int(measured)} measured; ` +
+        `${int(w.total_domains)} domains; ${int(w.resolved_urls)} reachable URLs`;
     }
   }
 
@@ -305,6 +308,22 @@
     return c ? c.name : code;
   }
 
+  function recordedProbeLabel(probe) {
+    return `${probe.city} (${probe.region}), ${probe.country}: ` +
+      `${int(probe.domains)} domain records, ${probe.domestic ? 'domestic' : 'foreign'}`;
+  }
+
+  function updateMarkerVisibility() {
+    const svg = $('#world-map');
+    const map = window.WORLD_MAP;
+    const scale = svg.getBoundingClientRect().width / map.width;
+    if (!scale) return;
+    $$('.world-marker-group', svg).forEach((group) => {
+      group.classList.toggle('is-hidden',
+        Number(group.dataset.area) * scale * scale >= map.min_clickable_area_css_px2);
+    });
+  }
+
   function renderWorldMap() {
     const svg = $('#world-map');
     const map = window.WORLD_MAP;
@@ -315,10 +334,30 @@
     // classes change.
     if (!svg.dataset.built) {
       // Draw order matters for hit-testing: the last element painted wins.
-      // Countries first, then the probe assignment, markers, and selection.
+      // Countries first, then the probe infrastructure, the assignment, the
+      // markers, and finally the selection outline.
+      const probes = (state.world && state.world.probes) || [];
+      const probeLayer = probes
+        .filter((p) => p.lat != null)
+        .map((p) => {
+          const pt = map.probe_points[p.id];
+          if (!pt) return '';
+          const r = p.used ? 3.4 : 2.2;
+          return (
+            `<g class="world-probe${p.used ? ' is-used' : ''}" data-probe="${esc(p.id)}">` +
+            `<title>${esc(p.city)}, ${esc(p.country)}: ${int(p.rows)} rows from ${int(p.targets)} geographies</title>` +
+            `<circle class="world-probe__halo" cx="${pt.x}" cy="${pt.y}" r="${r + 2.6}"></circle>` +
+            `<circle class="world-probe__dot" cx="${pt.x}" cy="${pt.y}" r="${r}"></circle>` +
+            `</g>`
+          );
+        })
+        .join('');
+
+      const areas = new Map((map.countries || []).map((c) => [c.code, c.area]));
       const markers = (map.markers || [])
         .map(
           (m) =>
+            `<g class="world-marker-group" data-area="${areas.get(m.code) || 0}">` +
             (m.anchor_x == null
               ? ''
               : `<line class="world-marker-link" x1="${m.anchor_x}" y1="${m.anchor_y}" ` +
@@ -326,7 +365,7 @@
             `<circle class="world-marker world-marker--${esc(statusOf(m.code))}" ` +
             `cx="${m.x}" cy="${m.y}" r="3.4" data-code="${esc(m.code)}" ` +
             `tabindex="0" role="button" ` +
-            `aria-label="${esc(countryName(m.code))}: ${esc(STATUS_LABEL[statusOf(m.code)] || statusOf(m.code))}"></circle>`
+            `aria-label="${esc(countryName(m.code))}: ${esc(STATUS_LABEL[statusOf(m.code)] || statusOf(m.code))}"></circle></g>`
         )
         .join('');
 
@@ -342,6 +381,7 @@
             );
           })
           .join('') +
+        `<g class="world-probes" aria-label="Measurement probe regions">${probeLayer}</g>` +
         '<path class="world-assignment" d="" aria-hidden="true"></path>' +
         markers +
         '<path class="world-selected" d="" aria-hidden="true"></path>';
@@ -352,6 +392,7 @@
     renderLegend();
     renderFilters();
     wireMapOnce();
+    updateMarkerVisibility();
     paintSelection();
   }
 
@@ -383,8 +424,14 @@
       `<span class="world-legend__group"><span class="world-legend__k">Not measured</span>` +
       ['domestic_ready', 'nearest_available', 'unmeasurable'].map(item).join('') +
       `</span>` +
+      `<span class="world-legend__group"><span class="world-legend__k">Probe</span>` +
+      `<span class="world-legend__item"><span class="world-legend__probe"></span>` +
+      `${int(state.world.regions_used)} used in release</span>` +
+      `<span class="world-legend__item"><span class="world-legend__probe world-legend__probe--unused"></span>` +
+      `${int(state.world.regions_total - state.world.regions_used)} catalogue only</span>` +
+      `</span>` +
       `<span class="world-legend__item"><span class="world-legend__assignment"></span>` +
-      `Dashed line: assigned probe, not a network route</span>`;
+      `Dashed line: current default assignment, not a network route</span>`;
   }
 
   function renderFilters() {
@@ -392,7 +439,7 @@
     if (!filters || !state.world) return;
     const counts = state.world.status_counts || {};
     const opts = [
-      ['all', 'All countries', state.world.total_countries],
+      ['all', 'All geographies', state.world.total_countries],
       ...STATUS_ORDER.map((s) => [s, STATUS_LABEL[s], counts[s] || 0]),
     ];
     filters.innerHTML = opts
@@ -416,6 +463,7 @@
     const svg = $('#world-map');
     if (!svg) return;
     mapWired = true;
+    new ResizeObserver(updateMarkerVisibility).observe(svg);
 
     const target = (event) => {
       const el = event.target instanceof Element
@@ -493,9 +541,6 @@
     state.selectedCountry = code;
     paintSelection();
 
-    const g = state.global;
-    const stats = g ? (g.countries || []).find((c) => c.code === code) : null;
-
     const name = $('#country-name');
     if (name) name.textContent = cov.name;
 
@@ -507,18 +552,42 @@
       if (el) el.innerHTML = value;
     };
 
-    // Always write every cell, so a country with no data cannot inherit the
-    // previous country's numbers.
-    if (stats) {
-      set('#country-domains', int(stats.domains));
-      set('#country-reach', `${int(stats.reachable)} <small>${dec(stats.reach_pct)}%</small>`);
-      set('#country-acc', `${dec(stats.accessibility)} <small>/ 100</small>`);
-      set('#country-sec', `${dec(stats.security)} <small>/ 100</small>`);
-      set('#country-mat', `${dec(stats.maturity)} <small>/ 100</small>`);
-      set('#country-ttfb', `${int(stats.median_ttfb_ms)} <small>ms</small>`);
+    // Clear every field when selection moves to an unmeasured geography.
+    const src = cov.measured ? cov : null;
+    if (src) {
+      const domains = src.domains;
+      const reachable = src.reachable;
+      const pct = domains ? (reachable / domains) * 100 : null;
+      set('#country-domains', int(domains));
+      set('#country-reach', `${int(reachable)} <small>${pct == null ? '—' : dec(pct)}%</small>`);
+      set('#country-urls', int(src.urls));
+      set('#country-acc', src.accessibility == null ? '<span class="muted">—</span>' : `${dec(src.accessibility)} <small>/ 100</small>`);
+      set('#country-sec', src.security == null ? '<span class="muted">—</span>' : `${dec(src.security)} <small>/ 100</small>`);
+      set('#country-mat', src.maturity == null ? '<span class="muted">—</span>' : `${dec(src.maturity)} <small>/ 100</small>`);
+      set('#country-ttfb', src.median_ttfb_ms == null ? '<span class="muted">—</span>' : `${int(src.median_ttfb_ms)} <small>ms</small>`);
     } else {
-      ['#country-domains', '#country-reach', '#country-acc', '#country-sec', '#country-mat', '#country-ttfb']
+      ['#country-domains', '#country-reach', '#country-urls', '#country-acc', '#country-sec', '#country-mat', '#country-ttfb']
         .forEach((id) => set(id, '<span class="muted">not measured</span>'));
+    }
+
+    const probe = $('#country-probe');
+    if (probe) {
+      if (cov.probe_city) {
+        const km = cov.vantage_class === 'domestic' || cov.distance_km == null
+          ? '' : ` (${int(cov.distance_km)} km from approximate target centroid)`;
+        probe.innerHTML =
+          `<b>${esc(cov.probe_city)} (${esc(cov.probe_region)})</b>${esc(cov.probe_country ? ', ' + cov.probe_country : '')}` +
+          `<span class="muted">${esc(km)}</span>`;
+      } else {
+        probe.innerHTML = '<span class="muted">no probe assigned</span>';
+      }
+    }
+    const observed = $('#country-observed-probes');
+    if (observed) {
+      observed.innerHTML = cov.measured
+        ? cov.observed_probes.map((p) =>
+          `<div data-region="${esc(p.region)}">${esc(recordedProbeLabel(p))}</div>`).join('')
+        : '<span class="muted">not measured</span>';
     }
 
     const note = $('#country-note');
@@ -531,9 +600,9 @@
     if (!body || !w) return;
     const vc = w.vantage_counts || {};
     const rows = [
-      ['domestic', vc.domestic || 0, 'A domestic probe region is available; check row-level measurements before interpreting results.'],
-      ['nearest', vc.nearest || 0, 'No domestic region; assigned to a nearby foreign probe.'],
-      ['unmeasurable', vc.unmeasurable || 0, 'No valid centroid or nearest-probe assignment is available.'],
+      ['domestic', vc.domestic || 0, 'A domestic cloud region is available. Check recorded probes for the vantage actually used.'],
+      ['nearest', vc.nearest || 0, 'A foreign default is available within the distance policy. Recorded probes may differ.'],
+      ['unmeasurable', vc.unmeasurable || 0, `No supported centroid or no region within the ${int(w.max_nearest_km)} km study policy; this does not imply a failed website.`],
     ];
     body.innerHTML = rows
       .map(
@@ -542,6 +611,31 @@
           `<td class="muted">${esc(meaning)}</td></tr>`
       )
       .join('');
+  }
+
+  function renderProbeTable() {
+    const body = $('#probe-table-body');
+    const w = state.world;
+    if (!body || !w) return;
+    const probes = w.probes || [];
+    body.innerHTML = probes
+      .map(
+        (p) =>
+          '<tr' + (p.used ? '' : ' class="is-unused"') + '>' +
+          `<td><code>${esc(p.id)}</code></td>` +
+          `<td><b>${esc(p.city)}</b></td>` +
+          `<td class="muted">${esc(p.country)}</td>` +
+          `<td class="num">${int(p.rows)}</td>` +
+          `<td class="num">${int(p.reachable)}</td>` +
+          `<td class="num">${int(p.targets)}</td>` +
+          '</tr>'
+      )
+      .join('');
+    const note = $('#probe-note');
+    if (note) {
+      note.textContent =
+        `${int(w.regions_used)} of ${int(w.regions_total)} catalogue regions used`;
+    }
   }
 
   function renderZoneTable() {
@@ -584,7 +678,8 @@
           `<td class="muted">${i + 1}</td>` +
           `<td><b>${esc(c.name)}</b> <span class="muted">${esc(c.code)}</span></td>` +
           `<td class="muted">${esc(zoneOfCountry(c.code) || '—')}</td>` +
-          `<td class="muted">${c.domestic_probe ? 'domestic' : 'nearest'}</td>` +
+          `<td class="muted">${countryByCode(c.code).domestic_domains
+            ? (countryByCode(c.code).nearest_domains ? 'mixed' : 'domestic') : 'foreign'}</td>` +
           `<td class="num">${int(c.domains)}</td>` +
           `<td class="num">${int(c.reachable)} <span class="muted">${dec(c.reach_pct)}%</span></td>` +
           `<td class="num">${dec(c.accessibility)}</td>` +
@@ -700,7 +795,7 @@
 
     const country = $('#registry-country');
     if (country && country.options.length <= 1) {
-      const opts = (d.countries || [])
+      const opts = ((state.world && state.world.countries) || d.countries || [])
         .map(
           (c) =>
             `<option value="${esc(c.code)}">${esc(c.name)} (${int(c.domains)})</option>`
@@ -856,6 +951,75 @@
     }
   }
 
+  function wireDossier() {
+    const open = $('#country-open-registry');
+    if (open) {
+      open.addEventListener('click', () => {
+        const code = state.selectedCountry;
+        if (!code) return;
+        const country = $('#registry-country');
+        if (country) {
+          country.value = code;
+          state.registry.country = code;
+        }
+        state.registry.query = '';
+        state.registry.zone = 'all';
+        state.registry.status = 'all';
+        $('#registry-search').value = '';
+        $('#registry-zone').value = 'all';
+        $('#registry-status').value = 'all';
+        state.registry.page = 0;
+        renderRegistry();
+        activateView('registry');
+        $('#view-registry').focus({ preventScroll: true });
+      });
+    }
+
+    const copy = $('#country-copy');
+    if (copy) {
+      copy.addEventListener('click', async () => {
+        const code = state.selectedCountry;
+        const cov = code ? countryByCode(code) : null;
+        if (!cov) return;
+        const lines = [
+          `${cov.name} (${cov.code})`,
+          `Vantage: ${STATUS_LABEL[cov.status] || cov.status}`,
+          cov.probe_city
+            ? `Current default: ${cov.probe_city} (${cov.probe_region}), ${cov.probe_country}` +
+              (cov.distance_km == null ? '' : ` (${cov.distance_km} km)`)
+            : 'Current default: none assigned',
+        ];
+        if (cov.measured) {
+          lines.push(
+            `Domains: ${cov.domains}`,
+            `Reachable: ${cov.reachable}`,
+            `Distinct reachable URLs: ${cov.urls}`,
+            ...cov.observed_probes.map((p) => `Recorded probe: ${recordedProbeLabel(p)}`),
+            `Accessibility: ${cov.accessibility == null ? '—' : cov.accessibility}`,
+            `Security: ${cov.security == null ? '—' : cov.security}`,
+            `Maturity: ${cov.maturity == null ? '—' : cov.maturity}`,
+            `Median TTFB: ${cov.median_ttfb_ms == null ? '—' : cov.median_ttfb_ms + ' ms'}`
+          );
+        } else {
+          lines.push('Not measured in this release.');
+        }
+        lines.push('Source: CivicWeb Observatory, canonical release');
+        const text = lines.join('\n');
+        const done = () => {
+          copy.textContent = 'Copied';
+          setTimeout(() => { copy.textContent = 'Copy summary'; }, 1400);
+        };
+        try {
+          await navigator.clipboard.writeText(text);
+          done();
+        } catch {
+          // Clipboard access can be denied; fall back to a selectable prompt.
+          window.prompt('Copy the summary:', text);
+        }
+      });
+    }
+  }
+
   /* --------------------------------------------------------------- tabs */
 
   function activateView(name, focus) {
@@ -874,6 +1038,7 @@
     if (name === 'world') {
       renderWorldMap();
       renderWorldVantages();
+      renderProbeTable();
     }
     if (history.replaceState) history.replaceState(null, '', `#${name}`);
   }
@@ -968,6 +1133,7 @@
     renderCoverageTable();
     renderSchemaTable();
     renderWorldMap();
+    renderProbeTable();
     renderZoneTable();
     renderRegistryFilters();
     renderRegistry();
@@ -976,6 +1142,7 @@
     wireTheme();
     wireShortcuts();
     wireRegistry();
+    wireDossier();
 
     if (state.world) {
       const first = (state.world.countries || []).find((c) => c.measured);

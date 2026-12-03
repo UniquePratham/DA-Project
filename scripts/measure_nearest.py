@@ -210,8 +210,9 @@ def measure_group(
             df = pd.read_csv(local)
             df["probe_country"] = country
             df["probe_region"] = region_id
-            df["probe_region_country"] = region_id[:3].upper()
-            df["domestic_probe"] = False
+            region = next(r for r in regions_from_catalog(catalog) if r.id == region_id)
+            df["probe_region_country"] = region.country
+            df["domestic_probe"] = country == region.country
             df["vantage_class"] = "nearest"
             df["distance_km"] = round(distance)
             df["measured_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

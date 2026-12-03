@@ -93,6 +93,8 @@ FIND_POINTS = """
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--width", type=int, default=1600, help="Browser viewport width in CSS pixels")
+    parser.add_argument("--url", default=PAGE, help="Dashboard URL; defaults to the local static page")
+    parser.add_argument("--theme", choices=["light", "dark"], default="light")
     args = parser.parse_args()
 
     with sync_playwright() as pw:
@@ -100,8 +102,9 @@ def main() -> int:
         page = browser.new_page(viewport={"width": args.width, "height": 1000})
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(PAGE)
+        page.goto(args.url)
         page.wait_for_selector("body[data-ready='true']", timeout=20000)
+        page.click(f"[data-theme-set='{args.theme}']")
         page.click("[data-view='world']")
         page.wait_for_timeout(800)
         document_width = page.evaluate("document.documentElement.scrollWidth")

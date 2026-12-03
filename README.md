@@ -185,7 +185,30 @@ python scripts/render_paper.py           # paper HTML + PDF
 ### Verifying the figures
 ```bash
 python scripts/verify_paper_figures.py   # every number quoted in the paper
+python scripts/verify_dashboard.py --suite world
+python scripts/test_map_selection.py --width 390
 ```
+
+### World coverage and provenance
+
+The World inventory uses ISO-3166 geographic entries, including dependencies
+and other areas. It is not a count of sovereign states. Coverage classes combine
+current catalogue availability with whether the canonical release has records.
+The dossier reports distinct reachable URLs separately from target domains.
+
+Current default assignments are separate from **recorded measurement probes**.
+A geography can have several recorded probes, including both domestic and
+foreign observations. The infrastructure table counts release use per region;
+catalogue markers are approximate city locations and do not indicate running
+servers. Domestic cloud measurements do not represent every citizen's connection.
+The 6,000 km assignment cap is a study policy, not a website reachability result.
+
+Rebuild the release with `python scripts/build_canonical_dataset.py` before
+rebuilding its bundles. This reads the append-only raw log, keeps the latest
+measurement per domain and rejects content scores on empty bodies. Legacy
+foreign-probe country labels such as `WAW` are resolved to the catalogue country
+(`PL`); the raw log and every measured value remain unchanged. The audit checks
+all probe countries against the catalogue, including foreign probes.
 
 ---
 

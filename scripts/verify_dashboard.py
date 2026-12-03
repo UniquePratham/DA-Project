@@ -8,8 +8,11 @@ Covers four independent concerns:
 4. A11y      — landmarks, tab semantics, focus visibility, contrast, labels, keyboard paths.
 
 Usage:
-    python scripts/verify_dashboard.py                 # all suites
-    python scripts/verify_dashboard.py --suite data    # one suite
+    python scripts/verify_dashboard.py --suite world   # current global World view
+    python scripts/verify_dashboard.py --suite world --url https://example.org/
+
+The original layout/data/behaviour/a11y suites below target the archived
+India dashboard. The World suite uses the canonical global CSV independently.
 """
 
 from __future__ import annotations
@@ -690,13 +693,144 @@ async def suite_a11y(browser) -> None:
 # ----------------------------------------------------------------------- main
 
 
-async def main(suites: list[str]) -> int:
+async def suite_world(browser, url: str) -> None:
+    import json
+    import pycountry
+
+    root = Path(__file__).resolve().parent.parent
+    df = pd.read_csv(
+        root / "data" / "real" / "global_measurements_canonical.csv",
+        keep_default_na=False, na_values=[""],
+    )
+    context = await browser.new_context(viewport={"width": 1280, "height": 1000})
+    page = await context.new_page()
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    await page.goto(url)
+    await page.wait_for_selector("body[data-ready='true']", timeout=30000)
+    await page.click("[data-view='world']")
+
+    for code, group in df.groupby("probe_country"):
+        target = page.locator(f'.world-country[data-code="{code}"], .world-marker[data-code="{code}"]').first
+        await target.focus()
+        await page.keyboard.press("Enter")
+        up = group[group["is_reachable"]]
+        for selector, value in (
+            ("#country-domains", len(group)),
+            ("#country-reach", len(up)),
+            ("#country-urls", up["final_url"].nunique()),
+        ):
+            check(f"{code} {selector}", num(await page.locator(selector).inner_text()), value)
+        for selector, column in (
+            ("#country-acc", "sub_accessibility_score"),
+            ("#country-sec", "sub_security_headers_score"),
+            ("#country-mat", "observatory_maturity_score"),
+            ("#country-ttfb", "sub_response_latency_ms"),
+        ):
+            actual = num(await page.locator(selector).inner_text())
+            if up.empty:
+                if actual is not None:
+                    fail(f"{code} {selector}: unobserved score rendered as {actual}")
+            else:
+                value = up[column].median() if selector == "#country-ttfb" else up[column].mean()
+                check(f"{code} {selector}", actual, round(float(value), 0 if selector == "#country-ttfb" else 1))
+        recorded = await page.locator("#country-observed-probes [data-region]").evaluate_all(
+            "els => els.map(el => ({region: el.dataset.region, text: el.textContent}))"
+        )
+        if {p["region"] for p in recorded} != set(group["probe_region"]):
+            fail(f"{code}: painted probes disagree with recorded regions")
+        for probe in recorded:
+            rows = group[group["probe_region"] == probe["region"]]
+            country = rows["probe_region_country"].iloc[0]
+            kind = "domestic" if country == code else "foreign"
+            expected_text = f", {country}: {len(rows):,} domain records, {kind}"
+            if expected_text not in probe["text"]:
+                fail(f"{code}: painted probe provenance disagrees: {probe['text']!r}")
+
+    probe_rows = await page.locator("#probe-table-body tr").evaluate_all(
+        "rows => rows.map(row => [...row.cells].map(cell => cell.textContent.trim()))"
+    )
+    for region, city, country, domains, live, targets in probe_rows:
+        group = df[df["probe_region"] == region]
+        check(f"{region} domains", num(domains), len(group))
+        check(f"{region} reachable", num(live), int(group["is_reachable"].sum()))
+        check(f"{region} geographies", num(targets), group["probe_country"].nunique())
+    check("probe table covers catalogue", len(probe_rows), len(json.loads(
+        (root / "data" / "fixtures" / "vultr_catalog.json").read_text(encoding="utf-8")
+    )["regions"]))
+
+    button = page.locator('[data-filter="all"]')
+    check("geography filter count", num(await button.locator("b").inner_text()), len(pycountry.countries))
+    await page.locator('[data-filter="operational"]').click()
+    if await page.locator('.world-country--nearest_measured:not(.is-dimmed)').count():
+        fail("coverage filter did not dim the other measured class")
+    await page.locator('[data-filter="all"]').click()
+
+    for code in ("GE", "AQ"):
+        await page.locator(f'.world-country[data-code="{code}"]').focus()
+        await page.keyboard.press("Enter")
+        if code == "AQ":
+            for selector in ("#country-domains", "#country-reach", "#country-urls", "#country-acc", "#country-sec", "#country-mat", "#country-ttfb"):
+                if await page.locator(selector).inner_text() != "not measured":
+                    fail(f"unmeasured selection retained {selector}")
+        await page.click("[data-view='registry']")
+        await page.select_option("#registry-zone", "western_europe")
+        await page.select_option("#registry-status", "reachable")
+        await page.click("[data-view='world']")
+        await page.click("#country-open-registry")
+        if await page.locator("#registry-country").input_value() != code:
+            fail(f"{code}: dossier did not set the registry geography filter")
+        if await page.locator("#registry-zone").input_value() != "all" or await page.locator("#registry-status").input_value() != "all":
+            fail(f"{code}: dossier retained conflicting registry filters")
+        check(f"{code} registry domain count", num(await page.locator("#registry-count").inner_text()), len(df[df["probe_country"] == code]))
+        links = await page.locator("#registry-body a").evaluate_all(
+            "els => els.every(el => /^https?:/.test(el.href) && el.target === '_blank' && el.rel.includes('noopener'))"
+        )
+        if not links:
+            fail(f"{code}: registry links lost their new-page behavior")
+        await page.click("[data-view='world']")
+
+    await page.locator('.world-country[data-code="IL"]').focus()
+    await page.keyboard.press("Enter")
+    await page.evaluate("""() => {
+        Object.defineProperty(navigator, 'clipboard', {configurable: true,
+            value: {writeText: async text => { window.testCopiedSummary = text; }}});
+    }""")
+    await page.click("#country-copy")
+    copied = await page.evaluate("window.testCopiedSummary")
+    if not copied or "Recorded probe: Warsaw (waw), PL" not in copied or "Recorded probe: Tel Aviv (tlv), IL" not in copied:
+        fail("copy summary omitted one of the mixed-vantage recorded probes")
+
+    widths = (320, 375, 390, 768, 1280, 1920)
+    for width in widths:
+        await page.set_viewport_size({"width": width, "height": 1000})
+        for theme in ("light", "dark"):
+            await page.click(f"[data-theme-set='{theme}']")
+            await page.evaluate("document.fonts.ready")
+            if await page.evaluate("document.documentElement.scrollWidth > innerWidth"):
+                fail(f"World overflow at {width}px in {theme} theme")
+            if await page.locator(".world-probe").count() != len(probe_rows):
+                fail(f"missing probe markers at {width}px")
+            if width in (390, 1280):
+                await page.locator(".world-wrap").screenshot(path=str(OUT / f"world-overhaul-{width}-{theme}.png"))
+    await page.emulate_media(reduced_motion="reduce")
+    if await page.locator(".world-country").first.evaluate("el => getComputedStyle(el).transitionProperty") != "none":
+        fail("map ignores reduced-motion preference")
+    for error in errors:
+        fail(f"World browser error: {error}")
+    print(f"World: {df['probe_country'].nunique()} measured dossiers, {len(probe_rows)} probe rows, {len(widths)} widths x 2 themes")
+    await context.close()
+
+
+async def main(suites: list[str], url: str = PAGE) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    exp = expected()
+    exp = expected() if any(suite != "world" for suite in suites) else None
 
     async with async_playwright() as pw:
         browser = await pw.chromium.launch()
 
+        if "world" in suites:
+            await suite_world(browser, url)
         if "layout" in suites:
             await suite_layout(browser)
         if "data" in suites:
@@ -722,8 +856,9 @@ async def main(suites: list[str]) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--suite", default="all", choices=["all", "layout", "data", "behaviour", "a11y"]
+        "--suite", default="all", choices=["all", "layout", "data", "behaviour", "a11y", "world"]
     )
+    parser.add_argument("--url", default=PAGE, help="URL for the current World suite")
     args = parser.parse_args()
     chosen = ["layout", "data", "behaviour", "a11y"] if args.suite == "all" else [args.suite]
-    sys.exit(asyncio.run(main(chosen)))
+    sys.exit(asyncio.run(main(chosen, args.url)))

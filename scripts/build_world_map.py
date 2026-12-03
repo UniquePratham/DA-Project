@@ -187,7 +187,19 @@ def markers_for_missing(codes: set[str]) -> list[dict]:
 
 #: Tiny projected polygons can be visible but have no reliably clickable CSS
 #: pixel interior. Give them a marker as well as their true boundary.
-MIN_CLICKABLE_AREA_PX2 = 10.0
+#:
+#: Use rendered CSS area rather than viewBox area so small island geometries
+#: retain a supplementary target on phones. Visibility uses the actual browser
+#: scale; this floor determines which supplementary targets to generate.
+MIN_CLICKABLE_AREA_CSS_PX2 = 24.0
+#: Measured map width at the supported 320px viewport, after shell and card padding.
+MIN_RENDERED_MAP_WIDTH_PX = 262.0
+
+
+def min_clickable_area_viewbox() -> float:
+    """The clickable-area floor converted into viewBox units."""
+    scale = MIN_RENDERED_MAP_WIDTH_PX / WIDTH
+    return MIN_CLICKABLE_AREA_CSS_PX2 / (scale * scale)
 
 
 def polygon_area(d: str) -> float:
@@ -216,9 +228,10 @@ def markers_for_small(countries: list[dict]) -> list[dict]:
     """Markers for countries whose polygon is too small to click reliably."""
     from services.infrastructure.vantage import CENTROIDS
 
+    floor = min_clickable_area_viewbox()
     out = []
     for c in countries:
-        if polygon_area(c["d"]) >= MIN_CLICKABLE_AREA_PX2:
+        if polygon_area(c["d"]) >= floor:
             continue
         centroid = CENTROIDS.get(c["code"])
         if not centroid:
@@ -265,6 +278,33 @@ def separate_overlapping_markers(markers: list[dict], min_distance: float = 9.0)
             angle = -math.pi / 2 + (2 * math.pi * pos) / len(ordered)
             marker["x"] = round(center_x + radius * math.cos(angle), 1)
             marker["y"] = round(center_y + radius * math.sin(angle), 1)
+
+    # A fan can collide with a neighbouring fan that was separate at the
+    # original centroids. Resolve those collisions against all placed targets.
+    placed: list[dict] = []
+    for marker in sorted(markers, key=lambda m: m["code"]):
+        x, y = marker["x"], marker["y"]
+        for ring in range(len(markers) + 1):
+            radius = ring * min_distance / 2
+            candidates = [
+                (round(x + radius * math.cos(2 * math.pi * i / 32), 1),
+                 round(y + radius * math.sin(2 * math.pi * i / 32), 1))
+                for i in range(32 if ring else 1)
+            ]
+            point = next((
+                (px, py) for px, py in candidates
+                if 0 <= px <= WIDTH and 0 <= py <= HEIGHT
+                and all(math.hypot(px - p["x"], py - p["y"]) >= min_distance for p in placed)
+            ), None)
+            if point is not None:
+                if point != (x, y):
+                    marker.setdefault("anchor_x", x)
+                    marker.setdefault("anchor_y", y)
+                    marker["x"], marker["y"] = point
+                placed.append(marker)
+                break
+        else:
+            raise ValueError(f"No non-overlapping map target for {marker['code']}")
     return markers
 
 
@@ -337,6 +377,7 @@ def main() -> int:
         "height": HEIGHT,
         "projection": "equirectangular",
         "source": "Natural Earth 110m via world-atlas (public domain)",
+        "min_clickable_area_css_px2": MIN_CLICKABLE_AREA_CSS_PX2,
         "countries": countries,
         "markers": markers,
         "country_points": {

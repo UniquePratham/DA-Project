@@ -168,7 +168,7 @@ Five views, no India-specific content, no "Future" tab.
 | View | What it shows |
 | :--- | :--- |
 | **Overview** | Headline figures, the vantage finding, sector and platform tables |
-| **World** | 249-country map coloured by vantage class, country dossier, country ranking |
+| **World** | ISO-3166 geography coverage, recorded probes and current defaults, country dossier, region-use table and ranking |
 | **Registry** | Per-domain table with search, status filter and pagination |
 | **Standard** | The five-pillar measurement definition and the composite formula |
 | **Developers** | Package API, CLI, column dictionary, reproduction commands |
@@ -182,9 +182,18 @@ Five views, no India-specific content, no "Future" tab.
 - Keyboard accessible: every country is `tabindex="0"` with `role="button"`, and
   Enter or Space selects it.
 - Filtering dims rather than removes, so the map keeps its shape.
-- Countries the 110m topology does not draw (Singapore, Hong Kong, Macau,
-  Bahrain, Mauritius and 27 other small states) get a centroid marker, so a
-  measured country is never invisible.
+- Geographies the 110m topology omits get centroid markers. Small polygons get
+  supplementary targets that recede when their rendered area is large enough
+  to select directly; the browser's actual map scale controls that decision.
+- Catalogue probe markers are inert so they cannot intercept country clicks.
+  Region-use counts come from the canonical release, with explicit zeros for
+  unused regions. Coordinates are approximate city locations, not server sites.
+- The dashed assignment line shows the current default. Recorded measurement
+  regions are listed separately, including mixed domestic/foreign observations.
+  A current recommendation must never be labelled as a historical measurement.
+- World counts and metrics use `read_global()` and the canonical release. The
+  canonical builder reads the raw log and normalizes legacy probe-country labels
+  through the shared catalogue; unexplained provenance conflicts stop the build.
 
 ---
 
@@ -205,6 +214,9 @@ python scripts/render_paper.py
 
 # Verification
 python scripts/verify_paper_figures.py
+python scripts/verify_dashboard.py --suite world
+python scripts/test_map_selection.py --width 1600
+python scripts/test_map_selection.py --width 390 --theme dark
 pytest tests/ -q
 PYTHONPATH=packages/civicweb-observatory/src pytest packages/civicweb-observatory/tests -q
 ```
@@ -227,7 +239,7 @@ push to `main`.
    order.
 2. **LCP is estimated, never measured.** It is derived from TTFB and payload
    size, not from a browser paint trace.
-3. **Nearest probes are not domestic.** 651 of 2,143 rows were measured from a
+3. **Nearest probes are not domestic.** 651 of 2,011 rows were measured from a
    probe in another country. Any claim about what a citizen experiences must
    filter on `domestic_probe`.
 4. **Discovery is not verification.** A domain in the registry was observed in an

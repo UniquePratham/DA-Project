@@ -15,10 +15,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO))
 
 import pandas as pd  # noqa: E402
 
 from global_dataset import read_global, reachable  # noqa: E402
+from services.infrastructure.catalog import load_catalog, regions_from_catalog  # noqa: E402
 
 FAILURES: list[str] = []
 
@@ -46,6 +48,10 @@ def main() -> int:
     check("every row has a timestamp", df["measured_at"].notna().all())
 
     # -------------------------------------------------------------- provenance
+    regions = regions_from_catalog(load_catalog())
+    expected_countries = df["probe_region"].map({r.id: r.country for r in regions})
+    check("every recorded probe region is in the catalogue", expected_countries.notna().all())
+    check("probe countries match the catalogue", (expected_countries == df["probe_region_country"]).all())
     dom = df[df["domestic_probe"].fillna(False).astype(bool)]
     check("domestic rows have probe region == country",
           (dom["probe_region_country"] == dom["probe_country"]).all())
