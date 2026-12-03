@@ -175,22 +175,34 @@ Five views, no India-specific content, no "Future" tab.
 
 ### Map behaviour
 
-- Built once, wired once. Re-rendering on every filter click would destroy focus
-  and accumulate listeners.
+- Country geometry is built once and listeners are delegated once. The CSS-pixel
+  symbol layer is recomputed only when the map size, zoom, pan or probe toggle
+  changes; filters do not rebuild it or destroy focus.
 - Selection outline is a separate `<path>` drawn last, so it is never clipped by
   a neighbouring polygon.
-- Keyboard accessible: every country is `tabindex="0"` with `role="button"`, and
-  Enter or Space selects it.
-- Filtering dims rather than removes, so the map keeps its shape.
-- Geographies the 110m topology omits get centroid markers. Small polygons get
-  supplementary targets that recede when their rendered area is large enough
-  to select directly; the browser's actual map scale controls that decision.
-- Catalogue probe markers are inert so they cannot intercept country clicks.
-  Region-use counts come from the canonical release, with explicit zeros for
-  unused regions. Coordinates are approximate city locations, not server sites.
-- The dashed assignment line shows the current default. Recorded measurement
-  regions are listed separately, including mixed domestic/foreign observations.
-  A current recommendation must never be labelled as a historical measurement.
+- Keyboard accessible: a country has either a focusable polygon with a usable
+  interior or a focusable supplementary symbol/cluster. Enter/Space opens the
+  relevant geography or list; list entries are native 44px buttons.
+- Filtering dims rather than removes and preserves the selected geography.
+- Small or awkward shapes are tested for an inscribed 24px interior at the
+  actual rendered scale, rather than polygon area alone. The separate symbol
+  SVG provides 28px hit targets and smaller visible dots, with selected/focus
+  rings. Screen-space cells keep neighbouring targets separate; cluster lists
+  handle dense islands and microstates. Leader anchors retain the true geometry.
+- Probe targets share the collision layer, so no region can silently cover a
+  country's only selection path. Clicking a probe opens its recorded metadata;
+  the existing infrastructure table remains intact. Catalogue status is historical
+  availability/use, never a claim that an instance is running.
+- Dashed links show current defaults; solid links show recorded probe regions,
+  including mixed domestic/foreign observations. Great-circle paths are generated
+  with the canonical projection and split at the antimeridian. Missing probes or
+  observations produce no links. The selector and checkboxes control these layers.
+- Initial selection is neutral. Search, clear selection, zoom, fit-world, pointer
+  dragging and keyboard panning are all map-local controls. No research data is
+  modified by the map renderer or its geometry builder.
+- Tooltips use the same visibility class in JavaScript and CSS. The map
+  regression checks their painted opacity, viewport bounds and dismissal on
+  hover and keyboard focus, as well as touch activation of detail panels.
 - World counts and metrics use `read_global()` and the canonical release. The
   canonical builder reads the raw log and normalizes legacy probe-country labels
   through the shared catalogue; unexplained provenance conflicts stop the build.
@@ -217,6 +229,7 @@ python scripts/verify_paper_figures.py
 python scripts/verify_dashboard.py --suite world
 python scripts/test_map_selection.py --width 1600
 python scripts/test_map_selection.py --width 390 --theme dark
+python scripts/test_map_selection.py --matrix
 pytest tests/ -q
 PYTHONPATH=packages/civicweb-observatory/src pytest packages/civicweb-observatory/tests -q
 ```

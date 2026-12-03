@@ -1674,7 +1674,7 @@ a:hover {
   box-shadow: 0 2px 10px oklch(0 0 0 / 0.18);
 }
 
-.tip[data-on='true'] {
+.tip.is-visible {
   opacity: 1;
 }
 
@@ -2723,4 +2723,90 @@ a:hover {
   font-family: var(--font-ui);
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* Map symbols live in a separate CSS-pixel SVG, independent of geographic zoom. */
+.world-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s3);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--fs-xs);
+}
+
+.world-search { flex: 1 1 15rem; min-width: 0; }
+.world-search label, .world-mode { display: block; color: var(--ink-2); }
+.world-search__input { display: flex; gap: var(--s2); margin-top: var(--s1); }
+.world-search__input .input { min-width: 0; width: 100%; }
+.world-mode .select { display: block; margin-top: var(--s1); max-width: 100%; }
+.world-zoom { display: flex; align-items: center; gap: var(--s1); }
+.world-zoom output { min-width: 2rem; text-align: center; font-variant-numeric: tabular-nums; }
+.world-toggle { display: flex; align-items: center; gap: var(--s1); min-height: 32px; }
+.world-toggle input { accent-color: var(--oxide); width: 16px; height: 16px; }
+.world-tools .btn { min-height: 32px; white-space: nowrap; }
+.world-tools .btn:disabled { color: var(--ink-4); cursor: default; }
+.world-help, .world-connection-note { color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.55; }
+.world-help { margin: var(--s3) 0; }
+.world-connection-note { min-height: 1.6em; margin: var(--s3) 0 0; }
+.world-stage { position: relative; background: var(--paper-2); border: 1px solid var(--rule); }
+.world-stage.is-zoomed { cursor: grab; touch-action: none; }
+.world-stage.is-zoomed:active { cursor: grabbing; }
+.world-symbols { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.world-country { vector-effect: non-scaling-stroke; }
+.world-country--operational { stroke: color-mix(in oklch, var(--oxide) 75%, var(--ink)); stroke-width: 0.55; }
+.world-country--nearest_measured { stroke: color-mix(in oklch, var(--map-nearest) 75%, var(--ink)); stroke-width: 0.55; }
+.world-country--nearest_available { stroke: var(--rule-strong); stroke-width: 0.45; }
+.world-country--unmeasurable { stroke: var(--rule-strong); }
+.world-symbol { cursor: pointer; outline: none; pointer-events: all; }
+.world-symbol > :not(.world-hit) { pointer-events: none; }
+.world-hit { fill: transparent; stroke: none; pointer-events: all; }
+.world-symbol-focus { fill: none; stroke: var(--ink); stroke-width: 1.7; opacity: 0; }
+.world-symbol:is(:focus-visible, .is-selected) .world-symbol-focus { opacity: 1; }
+.world-symbol.is-selected .world-symbol-focus { stroke: var(--oxide); stroke-width: 2; }
+.world-symbol.is-connected .world-symbol-focus { opacity: 1; stroke: var(--ink); stroke-dasharray: 2 2; }
+.world-symbol:focus-visible .world-symbol-focus { stroke: var(--ink); stroke-dasharray: none; opacity: 1; }
+.world-marker-dot { stroke: var(--ink-3); stroke-width: 1; }
+.world-marker.is-selected { opacity: 1; }
+.world-cluster-disc { fill: var(--paper); stroke: var(--ink-3); stroke-width: 1; }
+.world-cluster-count { fill: var(--ink); stroke: none; font: 10px var(--font-ui); font-variant-numeric: tabular-nums; }
+.world-symbol.is-dimmed { opacity: 0.3; }
+.world-symbol-leader { stroke: var(--ink-4); stroke-width: 0.7; opacity: 0.3; pointer-events: none; }
+.world-symbol-group:has(.world-cluster) .world-symbol-leader { opacity: 0; }
+.world-symbol-group:is(:hover, :focus-within) .world-symbol-leader,
+.world-symbol-group .world-symbol-leader.is-selected { opacity: 0.65; }
+.world-probe .world-probe__dot { fill: var(--paper-3); stroke: var(--ink-3); stroke-width: 1; }
+.world-probe .world-probe__halo { stroke: var(--ink-3); stroke-width: 0.9; stroke-dasharray: 2 2; opacity: 1; }
+.world-probe.is-used .world-probe__dot { fill: var(--ink); stroke: var(--paper); stroke-width: 1; }
+.world-probe.is-used .world-probe__halo { stroke: var(--ink); stroke-dasharray: none; }
+#world-connections { pointer-events: none; }
+.world-observation { fill: none; stroke: var(--ink-2); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+.world-selected { vector-effect: non-scaling-stroke; stroke-width: 1.7; }
+.world-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) var(--s4); }
+.world-legend__group { align-content: start; align-items: start; gap: var(--s2); }
+.world-legend__k { width: 100%; font-size: var(--fs-xs); color: var(--ink); }
+.world-legend__item { font-size: var(--fs-xs); }
+.world-legend__connections { grid-column: 1 / -1; flex-direction: row; }
+.world-legend__observed { width: 18px; border-top: 1px solid var(--ink-2); }
+.world-inspector { margin-top: var(--s3); border-top: 1px solid var(--rule); padding-top: var(--s3); }
+.world-inspector[hidden], #country-details[hidden], #country-empty[hidden] { display: none; }
+.world-inspector__head { display: flex; align-items: start; justify-content: space-between; gap: var(--s2); }
+.world-inspector h3 { margin: 0; font: 600 var(--fs-sm) var(--font-ui); }
+.world-location-list { list-style: none; padding: 0; margin: var(--s3) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--s1) var(--s3); max-height: 17rem; overflow-y: auto; }
+.world-location-list li { min-width: 0; }
+.world-location-list button { width: 100%; min-height: 44px; padding: var(--s2); text-align: left; border: 1px solid var(--rule-faint); background: var(--paper); color: var(--ink); font: var(--fs-sm) var(--font-ui); cursor: pointer; }
+.world-location-list button span { display: block; color: var(--ink-2); font-size: var(--fs-xs); margin-top: var(--s1); }
+.world-location-list button:is(:hover, [aria-pressed='true']) { border-color: var(--oxide); background: var(--oxide-wash); }
+.world-probe-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--s3); margin: var(--s3) 0; }
+.world-probe-details dt { font-size: var(--fs-xs); color: var(--ink-2); }
+.world-probe-details dd { margin: var(--s1) 0 0; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .world-legend { grid-template-columns: minmax(0, 1fr); }
+  .world-legend__group { flex-direction: row; }
+  .world-search { flex-basis: 100%; }
+  .world-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); }
+  .world-search, .world-zoom { grid-column: 1 / -1; }
+  .world-tools .world-mode { min-width: 0; }
 }

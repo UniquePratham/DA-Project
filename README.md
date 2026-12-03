@@ -203,6 +203,21 @@ catalogue markers are approximate city locations and do not indicate running
 servers. Domestic cloud measurements do not represent every citizen's connection.
 The 6,000 km assignment cap is a study policy, not a website reachability result.
 
+The map starts without a selection. Search by geography name or ISO code, or
+choose a boundary, marker or numbered group. Groups open a keyboard-accessible
+list; individual symbols keep 28 px hit circles at every viewport and zoom.
+Probe selections show release counts and distinguish used from catalogue-only
+regions. Zoom centres on the selected geography; drag or use arrow keys on the
+focused map to pan. **Fit world** restores framing and **Clear selection** clears
+the highlight. Coverage filters never clear or dim the selected geography.
+
+The connection selector switches between dashed current defaults and solid
+recorded observations, including multiple historical regions. Both are
+great-circle geographic links split at the antimeridian, never network routes.
+All geometry and connection paths use the existing equirectangular projection.
+Run `python scripts/test_map_selection.py --matrix` to exercise all 249
+geographies and 33 probes at eight widths in both themes and save screenshots.
+
 Rebuild the release with `python scripts/build_canonical_dataset.py` before
 rebuilding its bundles. This reads the append-only raw log, keeps the latest
 measurement per domain and rejects content scores on empty bodies. Legacy

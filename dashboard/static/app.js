@@ -290,6 +290,7 @@
 
   let worldFilter = 'all';
   let mapWired = false;
+  const mapView = { zoom: 1, x: 0, y: 0, probes: true, connections: true, mode: 'default', groups: [], selectedProbe: null };
 
   function statusOf(code) {
     const w = state.world;
@@ -313,15 +314,104 @@
       `${int(probe.domains)} domain records, ${probe.domestic ? 'domestic' : 'foreign'}`;
   }
 
+  function countryHasTouchInterior(path, scale) {
+    const b = path.getBBox();
+    const radius = 12 / scale;
+    if (b.width < radius * 2 || b.height < radius * 2) return false;
+    // An inscribed screen-space target catches thin and fragmented shapes
+    // that an area threshold accepts. The search control remains available.
+    for (let i = 1; i < 10; i++) {
+      for (let j = 1; j < 10; j++) {
+        const x = b.x + b.width * i / 10;
+        const y = b.y + b.height * j / 10;
+        if (Array.from({ length: 9 }, (_, k) => {
+          const angle = k * Math.PI / 4;
+          return path.isPointInFill(new DOMPoint(x + (k === 8 ? 0 : Math.cos(angle) * radius),
+            y + (k === 8 ? 0 : Math.sin(angle) * radius)));
+        }).every(Boolean)) return true;
+      }
+    }
+    return false;
+  }
+
   function updateMarkerVisibility() {
     const svg = $('#world-map');
+    const symbols = $('#world-symbols');
     const map = window.WORLD_MAP;
-    const scale = svg.getBoundingClientRect().width / map.width;
-    if (!scale) return;
-    $$('.world-marker-group', svg).forEach((group) => {
-      group.classList.toggle('is-hidden',
-        Number(group.dataset.area) * scale * scale >= map.min_clickable_area_css_px2);
+    const box = svg.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const scale = box.width / (map.width / mapView.zoom);
+    symbols.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    const paths = new Map($$('.world-country', svg).map((p) => [p.dataset.code, p]));
+    const nodes = [];
+    const add = (kind, id, point) => {
+      const x = (point.x - mapView.x) * scale;
+      const y = (point.y - mapView.y) * scale;
+      if (x >= 0 && y >= 0 && x <= box.width && y <= box.height) nodes.push({ kind, id, x, y });
+    };
+    (state.world.countries || []).forEach((country) => {
+      const path = paths.get(country.code);
+      const supplementary = !path || !countryHasTouchInterior(path, scale);
+      if (path) path.tabIndex = supplementary ? -1 : 0;
+      if (!supplementary) return;
+      let anchor = map.country_points[country.code];
+      if (!anchor && path) {
+        const b = path.getBBox();
+        anchor = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      }
+      if (anchor) add('country', country.code, anchor);
     });
+    if (mapView.probes) state.world.probes.forEach((p) => add('probe', p.id, map.probe_points[p.id]));
+
+    // Screen-space cells bound each cluster's geographic footprint. Reserving
+    // 15px at cell edges keeps 28px hit targets disjoint, including neighbours.
+    const columns = Math.max(1, Math.floor(box.width / 36));
+    const rows = Math.max(1, Math.floor(box.height / 36));
+    const cellWidth = box.width / columns;
+    const cellHeight = box.height / rows;
+    const cells = new Map();
+    nodes.forEach((node) => {
+      const col = Math.min(columns - 1, Math.floor(node.x / cellWidth));
+      const row = Math.min(rows - 1, Math.floor(node.y / cellHeight));
+      const id = `${col}-${row}`;
+      if (!cells.has(id)) cells.set(id, { id, col, row, members: [] });
+      cells.get(id).members.push(node);
+    });
+    mapView.groups = Array.from(cells.values()).map((group) => ({ ...group,
+      x: Math.max(group.col * cellWidth + 15, Math.min((group.col + 1) * cellWidth - 15,
+        group.members.reduce((sum, n) => sum + n.x, 0) / group.members.length)),
+      y: Math.max(group.row * cellHeight + 15, Math.min((group.row + 1) * cellHeight - 15,
+        group.members.reduce((sum, n) => sum + n.y, 0) / group.members.length)),
+    }));
+    const focused = document.activeElement?.closest('[data-symbol]')?.dataset.symbol;
+    symbols.innerHTML = mapView.groups.map((group) => {
+      const many = group.members.length > 1;
+      const node = group.members[0];
+      const probe = node.kind === 'probe' ? state.world.probes.find((p) => p.id === node.id) : null;
+      const label = many ? `${group.members.length} nearby geographies and probe regions. Open list.`
+        : probe ? `${probe.city} (${probe.id}), ${probe.country}. ${probe.used ? 'Used in release' : 'Catalogue only'}.`
+          : `${countryName(node.id)}: ${STATUS_LABEL[statusOf(node.id)]}`;
+      const classes = many ? 'world-cluster' : probe
+        ? `world-probe${probe.used ? ' is-used' : ''}` : `world-marker world-marker--${statusOf(node.id)}`;
+      const members = group.members.map((m) => `${m.kind}:${m.id}`).join(' ');
+      const leaders = group.members.map((m) =>
+        `<line class="world-symbol-leader" x1="${m.x}" y1="${m.y}" x2="${group.x}" y2="${group.y}" ` +
+        `data-member="${m.kind}:${m.id}"></line>`).join('');
+      return `<g class="world-symbol-group" data-members="${esc(members)}">${leaders}` +
+        `<g class="world-symbol ${classes}" data-symbol="${group.id}" data-members="${esc(members)}" ` +
+        `${many ? '' : node.kind === 'country' ? `data-code="${node.id}"` : `data-probe="${node.id}"`} ` +
+        `transform="translate(${group.x} ${group.y})" role="button" tabindex="0" ` +
+        `aria-label="${esc(label)}"${many ? ' aria-controls="world-inspector" aria-expanded="false"' : ''}>` +
+        '<circle class="world-hit" r="14"></circle><circle class="world-symbol-focus" r="12"></circle>' +
+        (many ? `<circle class="world-cluster-disc" r="10.5"></circle><text class="world-cluster-count" text-anchor="middle" dy="0.35em">${group.members.length}</text>`
+          : probe ? '<circle class="world-probe__halo" r="6"></circle><circle class="world-probe__dot" r="3.5"></circle>'
+            : '<circle class="world-marker-dot" r="3.8"></circle>') +
+        '</g></g>';
+    }).join('');
+    if (focused) $(`[data-symbol="${focused}"]`, symbols)?.focus({ preventScroll: true });
+    svg.dataset.layoutReady = 'true';
+    applyFilter();
+    paintSelection();
   }
 
   function renderWorldMap() {
@@ -333,42 +423,6 @@
     // focus and re-add listeners; instead the paths persist and only their
     // classes change.
     if (!svg.dataset.built) {
-      // Draw order matters for hit-testing: the last element painted wins.
-      // Countries first, then the probe infrastructure, the assignment, the
-      // markers, and finally the selection outline.
-      const probes = (state.world && state.world.probes) || [];
-      const probeLayer = probes
-        .filter((p) => p.lat != null)
-        .map((p) => {
-          const pt = map.probe_points[p.id];
-          if (!pt) return '';
-          const r = p.used ? 3.4 : 2.2;
-          return (
-            `<g class="world-probe${p.used ? ' is-used' : ''}" data-probe="${esc(p.id)}">` +
-            `<title>${esc(p.city)}, ${esc(p.country)}: ${int(p.rows)} rows from ${int(p.targets)} geographies</title>` +
-            `<circle class="world-probe__halo" cx="${pt.x}" cy="${pt.y}" r="${r + 2.6}"></circle>` +
-            `<circle class="world-probe__dot" cx="${pt.x}" cy="${pt.y}" r="${r}"></circle>` +
-            `</g>`
-          );
-        })
-        .join('');
-
-      const areas = new Map((map.countries || []).map((c) => [c.code, c.area]));
-      const markers = (map.markers || [])
-        .map(
-          (m) =>
-            `<g class="world-marker-group" data-area="${areas.get(m.code) || 0}">` +
-            (m.anchor_x == null
-              ? ''
-              : `<line class="world-marker-link" x1="${m.anchor_x}" y1="${m.anchor_y}" ` +
-                `x2="${m.x}" y2="${m.y}" aria-hidden="true"></line>`) +
-            `<circle class="world-marker world-marker--${esc(statusOf(m.code))}" ` +
-            `cx="${m.x}" cy="${m.y}" r="3.4" data-code="${esc(m.code)}" ` +
-            `tabindex="0" role="button" ` +
-            `aria-label="${esc(countryName(m.code))}: ${esc(STATUS_LABEL[statusOf(m.code)] || statusOf(m.code))}"></circle></g>`
-        )
-        .join('');
-
       svg.innerHTML =
         (map.countries || [])
           .map((c) => {
@@ -381,9 +435,7 @@
             );
           })
           .join('') +
-        `<g class="world-probes" aria-label="Measurement probe regions">${probeLayer}</g>` +
-        '<path class="world-assignment" d="" aria-hidden="true"></path>' +
-        markers +
+        '<g id="world-connections" aria-hidden="true"></g>' +
         '<path class="world-selected" d="" aria-hidden="true"></path>';
       svg.dataset.built = '1';
     }
@@ -401,9 +453,15 @@
     if (!svg) return;
     $$('.world-country, .world-marker', svg).forEach((el) => {
       const status = statusOf(el.dataset.code);
-      const dim = worldFilter !== 'all' && status !== worldFilter;
+      const dim = worldFilter !== 'all' && status !== worldFilter && el.dataset.code !== state.selectedCountry;
       el.classList.toggle('is-dimmed', dim);
       el.setAttribute('aria-pressed', el.dataset.code === state.selectedCountry ? 'true' : 'false');
+    });
+    $$('.world-symbol', $('#world-symbols')).forEach((el) => {
+      const group = mapView.groups.find((g) => g.id === el.dataset.symbol);
+      const matches = group.members.some((m) => m.kind === 'probe' || m.id === state.selectedCountry ||
+        worldFilter === 'all' || statusOf(m.id) === worldFilter);
+      el.classList.toggle('is-dimmed', !matches);
     });
   }
 
@@ -430,13 +488,22 @@
       `<span class="world-legend__item"><span class="world-legend__probe world-legend__probe--unused"></span>` +
       `${int(state.world.regions_total - state.world.regions_used)} catalogue only</span>` +
       `</span>` +
-      `<span class="world-legend__item"><span class="world-legend__assignment"></span>` +
-      `Dashed line: current default assignment, not a network route</span>`;
+      `<span class="world-legend__group world-legend__connections"><span class="world-legend__k">Connections</span>` +
+      `<span class="world-legend__item"><span class="world-legend__assignment"></span>Default assignment</span>` +
+      `<span class="world-legend__item"><span class="world-legend__observed"></span>Recorded observations</span>` +
+      `<span class="world-legend__item">Geographic links, not measured network routes</span></span>`;
   }
 
   function renderFilters() {
     const filters = $('#world-filters');
     if (!filters || !state.world) return;
+    if (filters.children.length) {
+      $$('.world-filter', filters).forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.filter === worldFilter);
+        b.setAttribute('aria-pressed', String(b.dataset.filter === worldFilter));
+      });
+      return;
+    }
     const counts = state.world.status_counts || {};
     const opts = [
       ['all', 'All geographies', state.world.total_countries],
@@ -463,7 +530,102 @@
     const svg = $('#world-map');
     if (!svg) return;
     mapWired = true;
-    new ResizeObserver(updateMarkerVisibility).observe(svg);
+    let frame = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(updateMarkerVisibility);
+    }).observe(svg);
+    $('#world-options').innerHTML = state.world.countries.map((c) =>
+      `<option value="${esc(c.name)} (${c.code})"></option>`).join('');
+    $('#world-search-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const query = $('#world-search').value.trim().toLocaleLowerCase('en');
+      const country = state.world.countries.find((c) =>
+        [c.name, c.code, `${c.name} (${c.code})`].some((v) => v.toLocaleLowerCase('en') === query));
+      if (country) {
+        $('#world-search').setCustomValidity('');
+        selectCountry(country.code);
+        const point = window.WORLD_MAP.country_points[country.code];
+        if (point && mapView.zoom > 1) setMapViewport(mapView.zoom,
+          point.x - window.WORLD_MAP.width / mapView.zoom / 2,
+          point.y - window.WORLD_MAP.height / mapView.zoom / 2);
+      } else {
+        $('#world-search').setCustomValidity('Choose a geography by its name or ISO code.');
+        $('#world-search').reportValidity();
+      }
+    });
+    $('#world-search').addEventListener('input', () => $('#world-search').setCustomValidity(''));
+    const changeZoom = (factor) => {
+      const zoom = Math.max(1, Math.min(8, mapView.zoom * factor));
+      const point = window.WORLD_MAP.country_points[state.selectedCountry];
+      setMapViewport(zoom, point ? point.x - window.WORLD_MAP.width / zoom / 2 : undefined,
+        point ? point.y - window.WORLD_MAP.height / zoom / 2 : undefined);
+    };
+    $('#world-zoom-in').addEventListener('click', () => changeZoom(2));
+    $('#world-zoom-out').addEventListener('click', () => changeZoom(0.5));
+    $('#world-zoom-reset').addEventListener('click', () => setMapViewport(1, 0, 0));
+    $('#world-selection-reset').addEventListener('click', resetMapSelection);
+    $('#world-show-probes').addEventListener('change', (event) => {
+      mapView.probes = event.target.checked;
+      closeMapInspector();
+      updateMarkerVisibility();
+    });
+    $('#world-show-connections').addEventListener('change', (event) => {
+      mapView.connections = event.target.checked;
+      paintSelection();
+    });
+    $('#world-connection-mode').addEventListener('change', (event) => {
+      mapView.mode = event.target.value;
+      paintSelection();
+    });
+    $('#world-inspector-close').addEventListener('click', () => closeMapInspector(true));
+    $('#world-inspector').addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMapInspector(true);
+    });
+    $('#world-inspector-body').addEventListener('click', (event) => {
+      const country = event.target.closest('[data-map-country]');
+      const probe = event.target.closest('[data-map-probe]');
+      if (country) selectCountry(country.dataset.mapCountry);
+      if (probe) inspectProbe(probe.dataset.mapProbe);
+    });
+
+    const stage = $('#world-stage');
+    let drag = null;
+    let suppressClick = false;
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || mapView.zoom === 1 || event.target.closest('.world-symbol')) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, mapX: mapView.x, mapY: mapView.y, moved: false };
+    });
+    stage.addEventListener('pointermove', (event) => {
+      if (!drag) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      drag.moved = true;
+      stage.setPointerCapture(drag.id);
+      const scale = svg.getBoundingClientRect().width / (window.WORLD_MAP.width / mapView.zoom);
+      setMapViewport(mapView.zoom, drag.mapX - dx / scale, drag.mapY - dy / scale);
+    });
+    const endDrag = (event) => {
+      if (drag?.moved && event.type === 'pointerup') suppressClick = true;
+      drag = null;
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('click', (event) => {
+      if (suppressClick) {
+        suppressClick = false;
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    stage.addEventListener('keydown', (event) => {
+      if (event.target !== stage || mapView.zoom === 1) return;
+      const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (!moves[event.key]) return;
+      event.preventDefault();
+      const [x, y] = moves[event.key];
+      setMapViewport(mapView.zoom, mapView.x + x * 80 / mapView.zoom, mapView.y + y * 80 / mapView.zoom);
+    });
 
     const target = (event) => {
       const el = event.target instanceof Element
@@ -504,34 +666,170 @@
     svg.addEventListener('mouseout', (event) => {
       if (target(event)) hideTip();
     });
+    svg.addEventListener('focusin', (event) => {
+      const el = target(event);
+      if (!el) return;
+      const b = el.getBoundingClientRect();
+      showTip({ clientX: Math.max(0, Math.min(innerWidth - 30, b.x + b.width / 2)),
+        clientY: Math.max(0, Math.min(innerHeight - 30, b.y + b.height / 2)) }, esc(countryName(el.dataset.code)));
+    });
+    svg.addEventListener('focusout', hideTip);
+
+    const symbols = $('#world-symbols');
+    const activate = (el) => {
+      const group = mapView.groups.find((g) => g.id === el.dataset.symbol);
+      if (!group) return;
+      if (group.members.length > 1) inspectCluster(group);
+      else if (group.members[0].kind === 'probe') inspectProbe(group.members[0].id);
+      else selectCountry(group.members[0].id);
+      hideTip();
+    };
+    symbols.addEventListener('click', (event) => {
+      const el = event.target.closest('.world-symbol');
+      if (el) activate(el);
+    });
+    symbols.addEventListener('keydown', (event) => {
+      const el = event.target.closest('.world-symbol');
+      if (el && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        activate(el);
+      }
+    });
+    const symbolTip = (event) => {
+      const el = event.target.closest('.world-symbol');
+      if (!el) return;
+      const b = el.getBoundingClientRect();
+      showTip(event.type === 'focusin' ? { clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 } : event,
+        esc(el.getAttribute('aria-label')));
+    };
+    symbols.addEventListener('mouseover', symbolTip);
+    symbols.addEventListener('focusin', symbolTip);
+    symbols.addEventListener('mouseout', hideTip);
+    symbols.addEventListener('focusout', hideTip);
+  }
+
+  function setMapViewport(zoom, x, y) {
+    const map = window.WORLD_MAP;
+    const oldWidth = map.width / mapView.zoom;
+    const oldHeight = map.height / mapView.zoom;
+    mapView.zoom = Math.max(1, Math.min(8, zoom));
+    const width = map.width / mapView.zoom;
+    const height = map.height / mapView.zoom;
+    mapView.x = Math.max(0, Math.min(map.width - width, x == null ? mapView.x + (oldWidth - width) / 2 : x));
+    mapView.y = Math.max(0, Math.min(map.height - height, y == null ? mapView.y + (oldHeight - height) / 2 : y));
+    $('#world-map').setAttribute('viewBox', `${mapView.x} ${mapView.y} ${width} ${height}`);
+    $('#world-zoom-level').textContent = `${mapView.zoom}×`;
+    $('#world-zoom-in').disabled = mapView.zoom === 8;
+    $('#world-zoom-out').disabled = mapView.zoom === 1;
+    $('#world-stage').classList.toggle('is-zoomed', mapView.zoom > 1);
+    closeMapInspector();
+    hideTip();
+    updateMarkerVisibility();
+  }
+
+  function closeMapInspector(restoreFocus) {
+    const inspector = $('#world-inspector');
+    inspector.hidden = true;
+    $$('.world-cluster', $('#world-symbols')).forEach((el) => el.setAttribute('aria-expanded', 'false'));
+    if (restoreFocus) $(`[data-symbol="${inspector.dataset.trigger}"]`, $('#world-symbols'))?.focus({ preventScroll: true });
+  }
+
+  function inspectCluster(group) {
+    const panel = $('#world-inspector');
+    panel.hidden = false;
+    panel.dataset.trigger = group.id;
+    $('#world-inspector-title').textContent = `${group.members.length} locations in this area`;
+    $('#world-inspector-body').innerHTML = '<ul class="world-location-list">' + group.members.map((m) => {
+      if (m.kind === 'country') return `<li><button type="button" data-map-country="${m.id}" aria-pressed="${m.id === state.selectedCountry}">` +
+        `<b>${esc(countryName(m.id))}</b><span>${esc(STATUS_LABEL[statusOf(m.id)])}</span></button></li>`;
+      const p = state.world.probes.find((probe) => probe.id === m.id);
+      return `<li><button type="button" data-map-probe="${m.id}"><b>${esc(p.city)} (${p.id})</b>` +
+        `<span>Probe region, ${esc(p.country)}; ${p.used ? 'used in release' : 'catalogue only'}</span></button></li>`;
+    }).join('') + '</ul>';
+    $(`[data-symbol="${group.id}"]`, $('#world-symbols'))?.setAttribute('aria-expanded', 'true');
+    $('#world-inspector-title').focus({ preventScroll: true });
+  }
+
+  function inspectProbe(id) {
+    const p = state.world.probes.find((probe) => probe.id === id);
+    if (!p) return;
+    mapView.selectedProbe = id;
+    const panel = $('#world-inspector');
+    panel.hidden = false;
+    const group = mapView.groups.find((g) => g.members.some((m) => m.kind === 'probe' && m.id === id));
+    if (group) panel.dataset.trigger = group.id;
+    $('#world-inspector-title').textContent = `${p.city} (${p.id})`;
+    const fields = { region: p.id, city: p.city, country: p.country, records: int(p.rows),
+      reachable: int(p.reachable), targets: int(p.targets), usage: p.used ? 'Used in this release' : 'Catalogue only' };
+    const labels = { region: 'Region ID', city: 'City', country: 'Country', records: 'Measurement records',
+      reachable: 'Reachable records', targets: 'Target geographies', usage: 'Release use' };
+    $('#world-inspector-body').innerHTML = '<dl class="world-probe-details">' + Object.entries(fields).map(([key, value]) =>
+      `<div><dt>${labels[key]}</dt><dd data-probe-field="${key}">${esc(value)}</dd></div>`).join('') +
+      '</dl><p class="world-help">Approximate catalogue city location. Release use is historical; this does not indicate a currently running server.</p>';
+    paintSelection();
+    $('#world-inspector-title').focus({ preventScroll: true });
+  }
+
+  function resetMapSelection() {
+    state.selectedCountry = null;
+    mapView.selectedProbe = null;
+    $('#country-name').textContent = 'Country measurements';
+    $('#country-vantage').textContent = '';
+    $('#country-details').hidden = true;
+    $('#country-empty').hidden = false;
+    $('#world-search').value = '';
+    closeMapInspector();
+    hideTip();
+    paintSelection();
+    applyFilter();
   }
 
   function paintSelection() {
     const svg = $('#world-map');
     if (!svg) return;
     const outline = $('.world-selected', svg);
-    const assignment = $('.world-assignment', svg);
     const selectedCountry = state.selectedCountry ? countryByCode(state.selectedCountry) : null;
     const selected = state.selectedCountry
       ? $(`.world-country[data-code="${state.selectedCountry}"]`, svg)
       : null;
     const map = window.WORLD_MAP;
-    const countryPoint = map.country_points?.[state.selectedCountry];
-    const probePoint = map.probe_points?.[selectedCountry?.probe_region];
-    if (assignment) {
-      assignment.setAttribute(
-        'd',
-        countryPoint && probePoint
-          ? `M${probePoint.x} ${probePoint.y}L${countryPoint.x} ${countryPoint.y}`
-          : ''
-      );
-    }
+    const countryPaths = map.connections?.[state.selectedCountry] || {};
+    const regions = selectedCountry ? (mapView.mode === 'observed'
+      ? selectedCountry.observed_probes.map((p) => p.region)
+      : selectedCountry.vantage_class !== 'unmeasurable' && selectedCountry.probe_region ? [selectedCountry.probe_region] : []) : [];
+    const shownRegions = mapView.connections ? regions.filter((region) => countryPaths[region]) : [];
+    $('#world-connections').innerHTML = shownRegions.map((region) =>
+      `<path class="${mapView.mode === 'observed' ? 'world-observation' : 'world-assignment'}" ` +
+      `data-region="${region}" d="${countryPaths[region]}"></path>`).join('');
+    const note = $('#world-connection-note');
+    if (!selectedCountry) note.textContent = 'No geography selected.';
+    else if (!mapView.connections) note.textContent = `Connections hidden for ${selectedCountry.name}.`;
+    else if (mapView.mode === 'observed') note.textContent = selectedCountry.observed_probes.length
+      ? `Recorded observations for ${selectedCountry.name}: ` + selectedCountry.observed_probes.map((p) =>
+        `${p.city} (${p.region}, ${p.country}), ${p.domestic ? 'domestic' : 'foreign'}; ${int(p.domains)} records`).join('. ') + '. Geographic links, not measured network routes.'
+      : `No recorded observations for ${selectedCountry.name}.`;
+    else note.textContent = shownRegions.length
+      ? `Current default for ${selectedCountry.name}: ${selectedCountry.probe_city} (${selectedCountry.probe_region}, ${selectedCountry.probe_country}). Candidate geographic assignment, not a measured network route.`
+      : `No valid default probe for ${selectedCountry.name}.`;
     if (outline) {
       outline.setAttribute('d', selected ? selected.getAttribute('d') : '');
     }
     $$('.world-country, .world-marker', svg).forEach((el) => {
       el.setAttribute('aria-pressed', el.dataset.code === state.selectedCountry ? 'true' : 'false');
     });
+    $$('.world-symbol', $('#world-symbols')).forEach((el) => {
+      const members = el.dataset.members.split(' ');
+      const countrySelected = !!state.selectedCountry && members.includes(`country:${state.selectedCountry}`);
+      const probeSelected = !!mapView.selectedProbe && members.includes(`probe:${mapView.selectedProbe}`);
+      el.classList.toggle('is-selected', countrySelected || probeSelected);
+      el.classList.toggle('is-connected', shownRegions.some((r) => members.includes(`probe:${r}`)));
+      el.setAttribute('aria-pressed', String(countrySelected || probeSelected));
+      const group = el.parentElement;
+      $$('.world-symbol-leader', group).forEach((line) => line.classList.toggle('is-selected',
+        line.dataset.member === `country:${state.selectedCountry}` || line.dataset.member === `probe:${mapView.selectedProbe}`));
+    });
+    $$('[data-map-country]', $('#world-inspector')).forEach((el) =>
+      el.setAttribute('aria-pressed', String(el.dataset.mapCountry === state.selectedCountry)));
   }
 
   function selectCountry(code) {
@@ -539,7 +837,12 @@
     if (!cov) return;
 
     state.selectedCountry = code;
+    $('#country-details').hidden = false;
+    $('#country-empty').hidden = true;
+    $('#world-search').value = `${cov.name} (${cov.code})`;
+    hideTip();
     paintSelection();
+    applyFilter();
 
     const name = $('#country-name');
     if (name) name.textContent = cov.name;
@@ -1144,10 +1447,7 @@
     wireRegistry();
     wireDossier();
 
-    if (state.world) {
-      const first = (state.world.countries || []).find((c) => c.measured);
-      if (first) selectCountry(first.code);
-    }
+    if (state.world) resetMapSelection();
 
     document.body.setAttribute('data-ready', 'true');
   }

@@ -711,9 +711,8 @@ async def suite_world(browser, url: str) -> None:
     await page.click("[data-view='world']")
 
     for code, group in df.groupby("probe_country"):
-        target = page.locator(f'.world-country[data-code="{code}"], .world-marker[data-code="{code}"]').first
-        await target.focus()
-        await page.keyboard.press("Enter")
+        await page.fill("#world-search", code)
+        await page.locator("#world-search-form button").click()
         up = group[group["is_reachable"]]
         for selector, value in (
             ("#country-domains", len(group)),
@@ -762,7 +761,7 @@ async def suite_world(browser, url: str) -> None:
     button = page.locator('[data-filter="all"]')
     check("geography filter count", num(await button.locator("b").inner_text()), len(pycountry.countries))
     await page.locator('[data-filter="operational"]').click()
-    if await page.locator('.world-country--nearest_measured:not(.is-dimmed)').count():
+    if await page.locator('.world-country--nearest_measured:not(.is-dimmed):not([aria-pressed="true"])').count():
         fail("coverage filter did not dim the other measured class")
     await page.locator('[data-filter="all"]').click()
 
@@ -809,8 +808,11 @@ async def suite_world(browser, url: str) -> None:
             await page.evaluate("document.fonts.ready")
             if await page.evaluate("document.documentElement.scrollWidth > innerWidth"):
                 fail(f"World overflow at {width}px in {theme} theme")
-            if await page.locator(".world-probe").count() != len(probe_rows):
-                fail(f"missing probe markers at {width}px")
+            rendered_probes = await page.locator(".world-symbol").evaluate_all(
+                "els => els.flatMap(el => el.dataset.members.split(' ')).filter(v => v.startsWith('probe:'))"
+            )
+            if len(rendered_probes) != len(probe_rows):
+                fail(f"missing individual or clustered probe targets at {width}px")
             if width in (390, 1280):
                 await page.locator(".world-wrap").screenshot(path=str(OUT / f"world-overhaul-{width}-{theme}.png"))
     await page.emulate_media(reduced_motion="reduce")

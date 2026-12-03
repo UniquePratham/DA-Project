@@ -243,8 +243,48 @@
       </div>
 
       <div class="world-wrap">
-        <svg class="world-map" id="world-map" viewBox="0 0 1000 500" role="group"
-             aria-label="World map of measurement coverage by vantage class"></svg>
+        <div class="world-tools" aria-label="Map controls">
+          <form id="world-search-form" class="world-search">
+            <label for="world-search">Find a geography</label>
+            <div class="world-search__input">
+              <input class="input" id="world-search" type="search" list="world-options"
+                     placeholder="Name or ISO code" autocomplete="off">
+              <datalist id="world-options"></datalist>
+              <button class="btn" type="submit">Select</button>
+            </div>
+          </form>
+          <div class="world-zoom" role="group" aria-label="Map zoom">
+            <button class="btn" id="world-zoom-in" type="button" aria-label="Zoom in">+</button>
+            <button class="btn" id="world-zoom-out" type="button" aria-label="Zoom out" disabled>&minus;</button>
+            <button class="btn" id="world-zoom-reset" type="button">Fit world</button>
+            <output id="world-zoom-level" aria-live="polite">1&times;</output>
+          </div>
+          <label class="world-toggle"><input id="world-show-probes" type="checkbox" checked> Probe regions</label>
+          <label class="world-toggle"><input id="world-show-connections" type="checkbox" checked> Connections</label>
+          <label class="world-mode" for="world-connection-mode">Connection meaning
+            <select class="select" id="world-connection-mode">
+              <option value="default">Current default</option>
+              <option value="observed">Recorded probes</option>
+            </select>
+          </label>
+          <button class="btn" id="world-selection-reset" type="button">Clear selection</button>
+        </div>
+        <p class="world-help" id="world-help">Select a country or numbered group. Zoom separates nearby locations. Drag to pan when zoomed, or focus the map and use arrow keys.</p>
+        <div class="world-stage" id="world-stage" tabindex="0" role="group"
+             aria-label="Geographic map. Use arrow keys to pan when zoomed." aria-describedby="world-help">
+          <svg class="world-map" id="world-map" viewBox="0 0 1000 500" role="group"
+               aria-label="World measurement coverage"></svg>
+          <svg class="world-symbols" id="world-symbols" role="group"
+               aria-label="Geography targets and cloud probe regions"></svg>
+        </div>
+        <p class="world-connection-note" id="world-connection-note" aria-live="polite">No geography selected.</p>
+        <section class="world-inspector" id="world-inspector" aria-labelledby="world-inspector-title" hidden>
+          <div class="world-inspector__head">
+            <h3 id="world-inspector-title" tabindex="-1"></h3>
+            <button class="btn" id="world-inspector-close" type="button">Close details</button>
+          </div>
+          <div id="world-inspector-body"></div>
+        </section>
         <div class="world-legend" id="world-legend"></div>
       </div>
 
@@ -253,9 +293,11 @@
       <div class="atlas" style="margin-top: var(--s5)">
         <div class="dossier" id="country-dossier">
           <div class="dossier__head">
-            <h3 class="dossier__name" id="country-name">&mdash;</h3>
+            <h3 class="dossier__name" id="country-name">Country measurements</h3>
             <span class="dossier__rank" id="country-vantage"></span>
           </div>
+          <p id="country-empty">Select a country to inspect its measurements.</p>
+          <div id="country-details" hidden>
           <div class="dossier__grid">
             <div class="dossier__cell">
               <span class="dossier__k">Domains</span>
@@ -301,6 +343,7 @@
               Open in registry
             </button>
             <button class="btn" type="button" id="country-copy">Copy summary</button>
+          </div>
           </div>
         </div>
 

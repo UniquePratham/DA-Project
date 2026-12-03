@@ -70,6 +70,55 @@ def project(lon: float, lat: float) -> tuple[float, float]:
     return x, y
 
 
+def geographic_connection(start: tuple[float, float], end: tuple[float, float]) -> str:
+    """Sample a shortest great-circle arc and split its open path at 180 degrees.
+
+    Inputs are latitude/longitude pairs from the shared infrastructure model.
+    These geographic links describe provenance or assignment, never routing.
+    """
+    def vector(lat: float, lon: float) -> tuple[float, float, float]:
+        lat, lon = math.radians(lat), math.radians(lon)
+        return math.cos(lat) * math.cos(lon), math.cos(lat) * math.sin(lon), math.sin(lat)
+
+    a, b = vector(*start), vector(*end)
+    angle = math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b)))))
+    steps = max(1, math.ceil(math.degrees(angle) / 2))
+    if math.pi - angle < 1e-8:
+        raise ValueError("Antipodal endpoints have no unique shortest geographic arc")
+    points = []
+    for i in range(steps + 1):
+        if angle < 1e-8:
+            lat, lon = start
+        else:
+            t = i / steps
+            v = [
+                (math.sin((1 - t) * angle) * x + math.sin(t * angle) * y) / math.sin(angle)
+                for x, y in zip(a, b)
+            ]
+            lat = math.degrees(math.atan2(v[2], math.hypot(v[0], v[1])))
+            lon = math.degrees(math.atan2(v[1], v[0]))
+        points.append((lon, lat))
+
+    parts = []
+    previous = None
+    for lon, lat in points:
+        if previous and abs(lon - previous[0]) > 180:
+            prev_lon, prev_lat = previous
+            adjusted = lon + (360 if lon < prev_lon else -360)
+            edge = 180.0 if prev_lon > 0 else -180.0
+            edge_lat = prev_lat + (lat - prev_lat) * (edge - prev_lon) / (adjusted - prev_lon)
+            x, y = project(edge, edge_lat)
+            parts.append(f"L{x:.1f} {y:.1f}")
+            x, y = project(-edge, edge_lat)
+            parts.append(f"M{x:.1f} {y:.1f}")
+        x, y = project(lon, lat)
+        command = "M" if previous is None else "L"
+        if not previous or (lon, lat) != previous:
+            parts.append(f"{command}{x:.1f} {y:.1f}")
+        previous = (lon, lat)
+    return "".join(parts)
+
+
 def unwrap_ring(points: list[tuple[float, float]]) -> list[list[tuple[float, float]]]:
     """Split a ring at the antimeridian, returning pieces inside [-180, 180].
 
@@ -185,23 +234,6 @@ def markers_for_missing(codes: set[str]) -> list[dict]:
     return out
 
 
-#: Tiny projected polygons can be visible but have no reliably clickable CSS
-#: pixel interior. Give them a marker as well as their true boundary.
-#:
-#: Use rendered CSS area rather than viewBox area so small island geometries
-#: retain a supplementary target on phones. Visibility uses the actual browser
-#: scale; this floor determines which supplementary targets to generate.
-MIN_CLICKABLE_AREA_CSS_PX2 = 24.0
-#: Measured map width at the supported 320px viewport, after shell and card padding.
-MIN_RENDERED_MAP_WIDTH_PX = 262.0
-
-
-def min_clickable_area_viewbox() -> float:
-    """The clickable-area floor converted into viewBox units."""
-    scale = MIN_RENDERED_MAP_WIDTH_PX / WIDTH
-    return MIN_CLICKABLE_AREA_CSS_PX2 / (scale * scale)
-
-
 def polygon_area(d: str) -> float:
     """Approximate the area of an SVG path in square user units.
 
@@ -225,87 +257,12 @@ def polygon_area(d: str) -> float:
 
 
 def markers_for_small(countries: list[dict]) -> list[dict]:
-    """Markers for countries whose polygon is too small to click reliably."""
-    from services.infrastructure.vantage import CENTROIDS
+    """Retain true anchors; the browser tests shape and size at its actual scale.
 
-    floor = min_clickable_area_viewbox()
-    out = []
-    for c in countries:
-        if polygon_area(c["d"]) >= floor:
-            continue
-        centroid = CENTROIDS.get(c["code"])
-        if not centroid:
-            continue
-        lat, lon = centroid
-        x, y = project(lon, lat)
-        out.append({"code": c["code"], "x": round(x, 1), "y": round(y, 1)})
-    return out
-
-
-def separate_overlapping_markers(markers: list[dict], min_distance: float = 9.0) -> list[dict]:
-    """Fan out tightly clustered small-country markers with geographic leaders.
-
-    The leader retains the true centroid; only the click target moves. Without
-    this, several Caribbean and European territories share the same few screen
-    pixels and the topmost marker makes the others impossible to select.
+    Area alone cannot detect thin or fragmented countries. All polygons with
+    a known centroid are eligible for a supplementary screen-space target.
     """
-    remaining = set(range(len(markers)))
-    while remaining:
-        seed = remaining.pop()
-        group = {seed}
-        frontier = [seed]
-        while frontier:
-            current = frontier.pop()
-            x, y = markers[current]["x"], markers[current]["y"]
-            neighbours = {
-                idx
-                for idx in remaining
-                if math.hypot(markers[idx]["x"] - x, markers[idx]["y"] - y) < min_distance
-            }
-            remaining.difference_update(neighbours)
-            group.update(neighbours)
-            frontier.extend(neighbours)
-        if len(group) < 2:
-            continue
-
-        ordered = sorted(group, key=lambda idx: markers[idx]["code"])
-        center_x = sum(markers[idx]["x"] for idx in ordered) / len(ordered)
-        center_y = sum(markers[idx]["y"] for idx in ordered) / len(ordered)
-        radius = min_distance / (2 * math.sin(math.pi / len(ordered)))
-        for pos, idx in enumerate(ordered):
-            marker = markers[idx]
-            marker["anchor_x"], marker["anchor_y"] = marker["x"], marker["y"]
-            angle = -math.pi / 2 + (2 * math.pi * pos) / len(ordered)
-            marker["x"] = round(center_x + radius * math.cos(angle), 1)
-            marker["y"] = round(center_y + radius * math.sin(angle), 1)
-
-    # A fan can collide with a neighbouring fan that was separate at the
-    # original centroids. Resolve those collisions against all placed targets.
-    placed: list[dict] = []
-    for marker in sorted(markers, key=lambda m: m["code"]):
-        x, y = marker["x"], marker["y"]
-        for ring in range(len(markers) + 1):
-            radius = ring * min_distance / 2
-            candidates = [
-                (round(x + radius * math.cos(2 * math.pi * i / 32), 1),
-                 round(y + radius * math.sin(2 * math.pi * i / 32), 1))
-                for i in range(32 if ring else 1)
-            ]
-            point = next((
-                (px, py) for px, py in candidates
-                if 0 <= px <= WIDTH and 0 <= py <= HEIGHT
-                and all(math.hypot(px - p["x"], py - p["y"]) >= min_distance for p in placed)
-            ), None)
-            if point is not None:
-                if point != (x, y):
-                    marker.setdefault("anchor_x", x)
-                    marker.setdefault("anchor_y", y)
-                    marker["x"], marker["y"] = point
-                placed.append(marker)
-                break
-        else:
-            raise ValueError(f"No non-overlapping map target for {marker['code']}")
-    return markers
+    return markers_for_missing({c["code"] for c in countries})
 
 
 def main() -> int:
@@ -370,14 +327,27 @@ def main() -> int:
             markers.append(m)
             seen.add(m["code"])
     markers.sort(key=lambda m: m["code"])
-    markers = separate_overlapping_markers(markers)
+
+    coverage = json.loads((OUT.parent / "world.json").read_text(encoding="utf-8"))
+    connections = {}
+    for country in coverage["countries"]:
+        code = country["code"]
+        if code not in CENTROIDS:
+            continue
+        region_ids = {p["region"] for p in country["observed_probes"]}
+        if country["vantage_class"] != "unmeasurable" and country["probe_region"]:
+            region_ids.add(country["probe_region"])
+        connections[code] = {
+            region: geographic_connection(CENTROIDS[code], REGION_COORDS[region])
+            for region in sorted(region_ids)
+        }
 
     payload = {
         "width": WIDTH,
         "height": HEIGHT,
         "projection": "equirectangular",
         "source": "Natural Earth 110m via world-atlas (public domain)",
-        "min_clickable_area_css_px2": MIN_CLICKABLE_AREA_CSS_PX2,
+        "connections": connections,
         "countries": countries,
         "markers": markers,
         "country_points": {

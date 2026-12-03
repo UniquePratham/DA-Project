@@ -321,36 +321,36 @@ def test_world_map_covers_every_measured_country():
     assert missing_points == {"AQ"}
 
 
-def test_world_map_separates_overlapping_markers():
-    """Clustered targets move apart while retaining their geographic anchors."""
-    from scripts.build_world_map import separate_overlapping_markers
+def test_world_connection_splits_at_antimeridian_without_a_map_wide_chord():
+    import re
+    from scripts.build_world_map import geographic_connection, project, WIDTH
 
-    markers = [
-        {"code": "AA", "x": 100.0, "y": 100.0},
-        {"code": "AB", "x": 101.0, "y": 100.0},
-        {"code": "ZZ", "x": 300.0, "y": 300.0},
-    ]
-    placed = {marker["code"]: marker for marker in separate_overlapping_markers(markers)}
+    path = geographic_connection((-13.3, -176.2), (-33.9, 151.2))
+    pieces = [part for part in path.split("M") if part]
+    assert len(pieces) == 2
+    points = []
+    for piece in pieces:
+        nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", piece)]
+        segment = list(zip(nums[::2], nums[1::2]))
+        assert all(abs(a[0] - b[0]) < WIDTH / 2 for a, b in zip(segment, segment[1:]))
+        points.extend(segment)
+    assert points[0] == pytest.approx(project(-176.2, -13.3), abs=0.1)
+    assert points[-1] == pytest.approx(project(151.2, -33.9), abs=0.1)
+    assert pieces[0].split("L")[-1].startswith("0.0 ")
+    assert pieces[1].startswith("1000.0 ")
 
-    a, b = placed["AA"], placed["AB"]
-    assert a["anchor_x"] == 100.0 and b["anchor_x"] == 101.0
-    assert ((a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2) ** 0.5 >= 8.9
-    assert "anchor_x" not in placed["ZZ"]
 
+def test_world_connection_is_a_geographic_arc_with_exact_endpoints():
+    import re
+    from scripts.build_world_map import geographic_connection, project
 
-def test_world_map_marker_fans_do_not_collide_with_other_clusters():
-    from itertools import combinations
-    from scripts.build_world_map import separate_overlapping_markers
-
-    markers = [
-        {"code": "AA", "x": 100.0, "y": 100.0},
-        {"code": "AB", "x": 101.0, "y": 100.0},
-        {"code": "BA", "x": 100.0, "y": 110.0},
-        {"code": "BB", "x": 101.0, "y": 110.0},
-    ]
-    placed = separate_overlapping_markers(markers)
-    for a, b in combinations(placed, 2):
-        assert ((a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2) ** 0.5 >= 8.9
+    path = geographic_connection((50.0, -100.0), (50.0, 100.0))
+    nums = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", path)]
+    points = list(zip(nums[::2], nums[1::2]))
+    assert points[0] == pytest.approx(project(-100.0, 50.0), abs=0.1)
+    assert points[-1] == pytest.approx(project(100.0, 50.0), abs=0.1)
+    assert min(y for _, y in points) < project(0.0, 65.0)[1]
+    assert geographic_connection((0.0, 0.0), (0.0, 0.0)) == "M500.0 250.0"
 
 
 def test_canonical_release_has_one_row_per_host():
