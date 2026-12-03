@@ -429,6 +429,7 @@
             const status = statusOf(c.code);
             return (
               `<path class="world-country world-country--${esc(status)}" d="${c.d}" ` +
+              `data-highlight="${c.coastline || c.d}" ` +
               `data-code="${esc(c.code)}" data-area="${c.area == null ? 0 : c.area}" ` +
               `tabindex="0" role="button" ` +
               `aria-label="${esc(c.name)}: ${esc(STATUS_LABEL[status] || status)}"></path>`
@@ -803,7 +804,7 @@
   function previewCountry(code) {
     const svg = $('#world-map');
     const country = code ? $(`.world-country[data-code="${code}"]`, svg) : null;
-    $('.world-preview', svg).setAttribute('d', country ? country.getAttribute('d') : '');
+    $('.world-preview', svg).setAttribute('d', country ? country.dataset.highlight : '');
   }
 
   function paintSelection() {
@@ -834,7 +835,7 @@
       ? `Current default for ${selectedCountry.name}: ${selectedCountry.probe_city} (${selectedCountry.probe_region}, ${selectedCountry.probe_country}). Candidate geographic assignment, not a measured network route.`
       : `No valid default probe for ${selectedCountry.name}.`;
     if (outline) {
-      outline.setAttribute('d', selected ? selected.getAttribute('d') : '');
+      outline.setAttribute('d', selected ? selected.dataset.highlight : '');
     }
     $$('.world-country, .world-marker', svg).forEach((el) => {
       el.setAttribute('aria-pressed', el.dataset.code === state.selectedCountry ? 'true' : 'false');

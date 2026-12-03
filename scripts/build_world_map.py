@@ -63,6 +63,46 @@ def ring_points(arc_indices: list[int], arcs: list[list[tuple[float, float]]]):
     return points
 
 
+def coastline_arc_ids(geometries: list[dict]) -> set[int]:
+    """Return arcs used by one country only, excluding shared land borders."""
+    owners: dict[int, set[int]] = {}
+    for owner, geometry in enumerate(geometries):
+        polygons = [geometry["arcs"]] if geometry["type"] == "Polygon" else geometry["arcs"]
+        for polygon in polygons:
+            for ring in polygon:
+                for reference in ring:
+                    arc_id = reference if reference >= 0 else ~reference
+                    owners.setdefault(arc_id, set()).add(owner)
+    return {arc_id for arc_id, arc_owners in owners.items() if len(arc_owners) == 1}
+
+
+def line_to_path(points: list[tuple[float, float]]) -> str:
+    """Project an open line, splitting it at the antimeridian without closing it."""
+    if len(points) < 2:
+        return ""
+    parts = []
+    previous = None
+    for lon, lat in points:
+        if previous == (lon, lat):
+            continue
+        if previous and abs(lon - previous[0]) > 180:
+            prev_lon, prev_lat = previous
+            adjusted = lon + (360 if lon < prev_lon else -360)
+            edge = 180.0 if prev_lon > 0 else -180.0
+            edge_lat = lat if adjusted == prev_lon else (
+                prev_lat + (lat - prev_lat) * (edge - prev_lon) / (adjusted - prev_lon)
+            )
+            x, y = project(edge, edge_lat)
+            parts.append(f"L{x:.1f} {y:.1f}")
+            x, y = project(-edge, edge_lat)
+            parts.append(f"M{x:.1f} {y:.1f}")
+        x, y = project(lon, lat)
+        command = "M" if previous is None else "L"
+        parts.append(f"{command}{x:.1f} {y:.1f}")
+        previous = (lon, lat)
+    return "".join(parts)
+
+
 def project(lon: float, lat: float) -> tuple[float, float]:
     """Equirectangular projection into the SVG viewBox."""
     x = (lon + 180.0) / 360.0 * WIDTH
@@ -99,24 +139,7 @@ def geographic_connection(start: tuple[float, float], end: tuple[float, float]) 
             lon = math.degrees(math.atan2(v[1], v[0]))
         points.append((lon, lat))
 
-    parts = []
-    previous = None
-    for lon, lat in points:
-        if previous and abs(lon - previous[0]) > 180:
-            prev_lon, prev_lat = previous
-            adjusted = lon + (360 if lon < prev_lon else -360)
-            edge = 180.0 if prev_lon > 0 else -180.0
-            edge_lat = prev_lat + (lat - prev_lat) * (edge - prev_lon) / (adjusted - prev_lon)
-            x, y = project(edge, edge_lat)
-            parts.append(f"L{x:.1f} {y:.1f}")
-            x, y = project(-edge, edge_lat)
-            parts.append(f"M{x:.1f} {y:.1f}")
-        x, y = project(lon, lat)
-        command = "M" if previous is None else "L"
-        if not previous or (lon, lat) != previous:
-            parts.append(f"{command}{x:.1f} {y:.1f}")
-        previous = (lon, lat)
-    return "".join(parts)
+    return line_to_path(points)
 
 
 def unwrap_ring(points: list[tuple[float, float]]) -> list[list[tuple[float, float]]]:
@@ -271,6 +294,7 @@ def main() -> int:
     num2a2 = numeric_to_alpha2()
     from services.infrastructure.vantage import CENTROIDS, REGION_COORDS
 
+    coastline_ids = coastline_arc_ids(topology["objects"]["countries"]["geometries"])
     countries = []
     for geom in topology["objects"]["countries"]["geometries"]:
         raw_id = geom.get("id")
@@ -289,12 +313,17 @@ def main() -> int:
             continue
 
         d_parts = []
+        coastline_parts = []
         for poly in polygons:
             for ring in poly:
                 pts = ring_points(ring, arcs)
                 d = ring_to_path(pts)
                 if d:
                     d_parts.append(d)
+                for reference in ring:
+                    arc_id = reference if reference >= 0 else ~reference
+                    if arc_id in coastline_ids:
+                        coastline_parts.append(line_to_path(arcs[arc_id]))
 
         if not d_parts:
             continue
@@ -304,6 +333,7 @@ def main() -> int:
                 "code": code,
                 "name": geom.get("properties", {}).get("name", code),
                 "d": "".join(d_parts),
+                "coastline": "".join(coastline_parts),
             }
         )
 

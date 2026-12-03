@@ -2344,11 +2344,6 @@ a:hover {
 .world-country--provisioning { fill: var(--data-3); }
 .world-country--temporarily_unavailable { fill: var(--data-1); }
 
-.world-country:hover {
-  stroke: var(--ink);
-  stroke-width: 1;
-}
-
 .world-legend {
   display: flex;
   flex-wrap: wrap;
@@ -2624,17 +2619,10 @@ a:hover {
 
 .world-country:focus-visible {
   outline: none;
-  stroke: var(--ink);
-  stroke-width: 1.6;
 }
 
 .world-country.is-dimmed {
   opacity: 0.18;
-}
-
-.world-country[aria-pressed='true'] {
-  stroke: var(--ink);
-  stroke-width: 1.2;
 }
 
 /* Small or omitted geometries get a centroid marker; clustered targets are
@@ -2695,7 +2683,7 @@ a:hover {
   stroke-width: 1.6;
 }
 
-/* Trace the complete country geometry above its neighbours, including on hover. */
+/* Emphasize the shoreline; shared national borders retain their base stroke. */
 .world-preview,
 .world-selected {
   fill: none;

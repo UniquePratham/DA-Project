@@ -321,6 +321,63 @@ def test_world_map_covers_every_measured_country():
     assert missing_points == {"AQ"}
 
 
+def test_coastline_arcs_exclude_shared_borders_in_either_direction():
+    from scripts.build_world_map import coastline_arc_ids
+
+    geometries = [
+        {"type": "Polygon", "arcs": [[0, 1]]},
+        {"type": "MultiPolygon", "arcs": [[[~0, 2]], [[3]]]},
+    ]
+    assert coastline_arc_ids(geometries) == {1, 2, 3}
+
+
+def test_open_geographic_path_does_not_close_across_an_inland_gap():
+    from scripts.build_world_map import line_to_path
+
+    assert line_to_path([(-10.0, 18.0), (0.0, 36.0), (10.0, 18.0)]) == (
+        "M472.2 200.0L500.0 150.0L527.8 200.0"
+    )
+    wrapped = line_to_path([(170.0, 0.0), (-170.0, 0.0)])
+    assert wrapped == "M972.2 250.0L1000.0 250.0M0.0 250.0L27.8 250.0"
+    assert line_to_path([(180.0, 0.0), (-180.0, 0.0)]) == (
+        "M1000.0 250.0L1000.0 250.0M0.0 250.0L0.0 250.0"
+    )
+
+
+def test_world_coastline_highlight_excludes_shared_us_border_segments():
+    import json
+    import re
+    from scripts.build_world_map import TOPO, decode_arcs
+
+    raw = (REPO / "dashboard" / "static" / "world_map.js").read_text(encoding="utf-8")
+    payload = json.loads(raw.split("=", 1)[1].rstrip(";"))
+    coastline = next(c["coastline"] for c in payload["countries"] if c["code"] == "US")
+    assert coastline and "Z" not in coastline
+
+    def edge(a, b):
+        return tuple(sorted((a, b)))
+
+    highlighted = set()
+    for subpath in coastline.split("M"):
+        values = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", subpath)]
+        points = list(zip(values[::2], values[1::2]))
+        highlighted.update(edge(a, b) for a, b in zip(points, points[1:]) if a != b)
+
+    source = json.loads(TOPO.read_text(encoding="utf-8"))
+    us_arcs, other_arcs = set(), set()
+    for geometry in source["objects"]["countries"]["geometries"]:
+        polygons = [geometry["arcs"]] if geometry["type"] == "Polygon" else geometry["arcs"]
+        target = us_arcs if str(geometry.get("id")) == "840" else other_arcs
+        target.update(ref if ref >= 0 else ~ref for poly in polygons for ring in poly for ref in ring)
+    shared = us_arcs & other_arcs
+    assert shared
+    arcs = decode_arcs(source)
+    for index in shared:
+        points = [(round((lon + 180) / 360 * 1000, 1), round((90 - lat) / 180 * 500, 1))
+                  for lon, lat in arcs[index]]
+        assert not {edge(a, b) for a, b in zip(points, points[1:]) if a != b} & highlighted
+
+
 def test_world_connection_splits_at_antimeridian_without_a_map_wide_chord():
     import re
     from scripts.build_world_map import geographic_connection, project, WIDTH

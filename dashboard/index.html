@@ -6,16 +6,16 @@
 <title>CivicWeb Observatory — Global Public Web Infrastructure Observatory</title>
 <meta name="description" content="A cross-country measurement of public-sector web infrastructure, using axe-core 4.x, real TLS handshakes, the OWASP Secure Headers directive set, and headless-Chromium mobile rendering. Every row records the vantage point that produced it.">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="static/app.css">
+<link rel="stylesheet" href="static/app.css?v=shoreline-20261203">
 <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="static/favicon.svg">
 <script src="static/dataset.js" defer></script>
 <script src="static/world.js" defer></script>
-<script src="static/world_map.js" defer></script>
+<script src="static/world_map.js?v=shoreline-20261203" defer></script>
 <script src="static/global.js" defer></script>
 <script src="static/zones.js" defer></script>
 <script src="static/registry.js" defer></script>
-<script src="static/app.js" defer></script>
+<script src="static/app.js?v=shoreline-20261203" defer></script>
 </head>
 <body>
 
@@ -269,7 +269,7 @@
           </label>
           <button class="btn" id="world-selection-reset" type="button">Clear selection</button>
         </div>
-        <p class="world-help" id="world-help">Select a country or numbered group. Zoom separates nearby locations. Drag to pan when zoomed, or focus the map and use arrow keys.</p>
+        <p class="world-help" id="world-help">Select a country or numbered group. Bold highlights follow coastlines; inland borders stay subtle. Zoom separates nearby locations. Drag to pan when zoomed, or focus the map and use arrow keys.</p>
         <div class="world-stage" id="world-stage" tabindex="0" role="group"
              aria-label="Geographic map. Use arrow keys to pan when zoomed." aria-describedby="world-help">
           <svg class="world-map" id="world-map" viewBox="0 0 1000 500" role="group"

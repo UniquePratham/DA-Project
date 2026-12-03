@@ -178,11 +178,14 @@ Five views, no India-specific content, no "Future" tab.
 - Country geometry is built once and listeners are delegated once. The CSS-pixel
   symbol layer is recomputed only when the map size, zoom, pan or probe toggle
   changes; filters do not rebuild it or destroy focus.
-- Hover/focus and selection outlines copy the complete country boundary into
-  separate paths above the country layer, so neighbouring polygons cannot hide
-  parts of the contour. The selected outline is drawn last at 3 CSS pixels;
-  hover/focus uses 2 CSS pixels. Both retain their weight while zooming and
-  preserve the source geometry, including legitimately straight borders.
+- Hover/focus and selection emphasize the shoreline in separate paths above
+  the country layer, leaving shared inland borders at their subtle base weight.
+  Shorelines are open, single-owner arcs from the same TopoJSON used for the
+  country fill, with no closing chords across land. Countries without shoreline
+  geometry use their full national boundary. Selection is drawn last at 3 CSS
+  pixels and hover/focus at 2; both retain their weight while zooming.
+  The HTML versions the script, stylesheet and map bundle together so returning
+  browsers load the new shoreline geometry with its matching renderer.
 - Keyboard accessible: a country has either a focusable polygon with a usable
   interior or a focusable supplementary symbol/cluster. Enter/Space opens the
   relevant geography or list; list entries are native 44px buttons.

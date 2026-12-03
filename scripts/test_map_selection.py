@@ -11,10 +11,12 @@ import json
 import math
 import re
 import sys
+from io import BytesIO
 from itertools import combinations
 from pathlib import Path
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
+from PIL import Image
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
@@ -123,7 +125,7 @@ def check_country(page, code: str) -> None:
     assert page.locator("#country-vantage").inner_text(), code
     path = page.locator(f'.world-country[data-code="{code}"]')
     if path.count():
-        assert page.locator('.world-selected').get_attribute('d') == path.get_attribute('d'), code
+        assert page.locator('.world-selected').get_attribute('d') == path.get_attribute('data-highlight'), code
         assert path.get_attribute('aria-pressed') == 'true', code
     symbol = page.locator(f'.world-symbol[data-members~="country:{code}"]')
     if symbol.count():
@@ -135,10 +137,15 @@ def check_boundary_highlights(page) -> None:
     preview = page.locator('.world-preview')
     selected = page.locator('.world-selected')
     page.keyboard.press('Tab')
-    for code in ('US', 'CA', 'RU'):
+    for code in ('US', 'CA', 'RU', 'CH'):
         path = page.locator(f'.world-country[data-code="{code}"]')
         path.focus()
-        assert preview.get_attribute('d') == path.get_attribute('d'), code
+        assert preview.get_attribute('d') == path.get_attribute('data-highlight'), code
+        if code == 'US':
+            assert preview.get_attribute('d') != path.get_attribute('d')
+            assert 'Z' not in preview.get_attribute('d')
+        if code == 'CH':
+            assert preview.get_attribute('d') == path.get_attribute('d')
         assert preview.evaluate('el=>parseFloat(getComputedStyle(el).strokeWidth)') >= 2
         page.keyboard.press('Enter')
         check_country(page, code)
@@ -153,7 +160,7 @@ def check_boundary_highlights(page) -> None:
     point = next(p for p in page.evaluate(FIND_POINTS, {'polygonsOnly': True}) if 'x' in p)
     page.mouse.move(point['x'], point['y'])
     path = page.locator(f'.world-country[data-code="{point["code"]}"]')
-    assert preview.get_attribute('d') == path.get_attribute('d')
+    assert preview.get_attribute('d') == path.get_attribute('data-highlight')
     assert preview.evaluate("el=>el.compareDocumentPosition(document.querySelector('.world-country')) & Node.DOCUMENT_POSITION_PRECEDING")
     assert preview.evaluate('el=>getComputedStyle(el).pointerEvents') == 'none'
     page.locator('#world-search').hover()
@@ -162,6 +169,40 @@ def check_boundary_highlights(page) -> None:
     page.click('#world-zoom-in')
     assert selected.evaluate('el=>parseFloat(getComputedStyle(el).strokeWidth)') >= 3
     page.click('#world-zoom-reset')
+    page.click('#world-selection-reset')
+
+
+def check_inland_seam_pixels(page) -> None:
+    if page.viewport_size['width'] < 1024:
+        return
+    page.fill('#world-search', 'US')
+    page.locator('#world-search-form button').click()
+    page.locator('#world-search').hover()
+    svg = page.locator('#world-map')
+    svg.scroll_into_view_if_needed()
+    image = Image.open(BytesIO(svg.screenshot())).convert('RGB')
+    width, height = image.size
+    ink = page.locator('.world-selected').evaluate("""el => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = getComputedStyle(el).stroke;
+      ctx.fillRect(0, 0, 1, 1);
+      return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    }""")
+
+    def ink_count(bounds):
+        left, top, right, bottom = bounds
+        return sum(math.dist(image.getpixel((x, y)), ink) < 45
+            for x in range(left, right) for y in range(top, bottom))
+
+    def box(west, east, south, north):
+        return (round((west + 180) / 360 * width), round((90 - north) / 180 * height),
+            round((east + 180) / 360 * width), round((90 - south) / 180 * height))
+
+    for bounds in (box(-115, -108, 48, 50), box(-142, -140, 62, 68)):
+        assert ink_count(bounds) == 0, ('bright inland seam', bounds)
+    assert ink_count(box(-164, -152, 54, 59)) > 0, 'Alaska coastline highlight is missing'
     page.click('#world-selection-reset')
 
 
@@ -235,6 +276,7 @@ def run_case(browser, width: int, theme: str, url: str, output: Path) -> dict:
     page.locator('.world-stage').scroll_into_view_if_needed()
     page.locator('.world-wrap').screenshot(path=str(output / f'world-{width}-{theme}-neutral.png'))
     check_boundary_highlights(page)
+    check_inland_seam_pixels(page)
     check_tooltips(page)
 
     sizes = page.locator('.world-symbol').evaluate_all("""els => els.map(el => {
