@@ -131,6 +131,40 @@ def check_country(page, code: str) -> None:
         assert 'is-selected' in symbol.get_attribute('class'), code
 
 
+def check_boundary_highlights(page) -> None:
+    preview = page.locator('.world-preview')
+    selected = page.locator('.world-selected')
+    page.keyboard.press('Tab')
+    for code in ('US', 'CA', 'RU'):
+        path = page.locator(f'.world-country[data-code="{code}"]')
+        path.focus()
+        assert preview.get_attribute('d') == path.get_attribute('d'), code
+        assert preview.evaluate('el=>parseFloat(getComputedStyle(el).strokeWidth)') >= 2
+        page.keyboard.press('Enter')
+        check_country(page, code)
+        assert selected.evaluate('el=>parseFloat(getComputedStyle(el).strokeWidth)') >= 3
+        assert selected.evaluate('el=>getComputedStyle(el).vectorEffect') == 'non-scaling-stroke'
+
+    page.locator('#world-search').focus()
+    assert preview.get_attribute('d') == ''
+    page.locator('#world-stage').evaluate(
+        "el=>window.scrollTo({top:scrollY+el.getBoundingClientRect().top-100,behavior:'instant'})"
+    )
+    point = next(p for p in page.evaluate(FIND_POINTS, {'polygonsOnly': True}) if 'x' in p)
+    page.mouse.move(point['x'], point['y'])
+    path = page.locator(f'.world-country[data-code="{point["code"]}"]')
+    assert preview.get_attribute('d') == path.get_attribute('d')
+    assert preview.evaluate("el=>el.compareDocumentPosition(document.querySelector('.world-country')) & Node.DOCUMENT_POSITION_PRECEDING")
+    assert preview.evaluate('el=>getComputedStyle(el).pointerEvents') == 'none'
+    page.locator('#world-search').hover()
+    assert preview.get_attribute('d') == ''
+
+    page.click('#world-zoom-in')
+    assert selected.evaluate('el=>parseFloat(getComputedStyle(el).strokeWidth)') >= 3
+    page.click('#world-zoom-reset')
+    page.click('#world-selection-reset')
+
+
 def check_paths(page, code: str, mode: str = "default") -> None:
     expected = COUNTRIES[code]
     regions = {p["region"] for p in expected["observed_probes"]} if mode == "observed" else (
@@ -200,6 +234,7 @@ def run_case(browser, width: int, theme: str, url: str, output: Path) -> dict:
     assert not page.evaluate('document.documentElement.scrollWidth > innerWidth')
     page.locator('.world-stage').scroll_into_view_if_needed()
     page.locator('.world-wrap').screenshot(path=str(output / f'world-{width}-{theme}-neutral.png'))
+    check_boundary_highlights(page)
     check_tooltips(page)
 
     sizes = page.locator('.world-symbol').evaluate_all("""els => els.map(el => {

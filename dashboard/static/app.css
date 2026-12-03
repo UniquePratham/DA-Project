@@ -2695,16 +2695,20 @@ a:hover {
   stroke-width: 1.6;
 }
 
-/* The selection outline is a separate path so it is never clipped by a
-   neighbouring polygon drawn later in document order. */
+/* Trace the complete country geometry above its neighbours, including on hover. */
+.world-preview,
 .world-selected {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 1.4;
+  stroke-width: 3;
+  stroke-linecap: round;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
   pointer-events: none;
   shape-rendering: geometricPrecision;
 }
+
+.world-preview { stroke-width: 2; }
 
 .world-assignment {
   fill: none;
@@ -2782,7 +2786,6 @@ a:hover {
 .world-probe.is-used .world-probe__halo { stroke: var(--ink); stroke-dasharray: none; }
 #world-connections { pointer-events: none; }
 .world-observation { fill: none; stroke: var(--ink-2); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
-.world-selected { vector-effect: non-scaling-stroke; stroke-width: 1.7; }
 .world-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) var(--s4); }
 .world-legend__group { align-content: start; align-items: start; gap: var(--s2); }
 .world-legend__k { width: 100%; font-size: var(--fs-xs); color: var(--ink); }

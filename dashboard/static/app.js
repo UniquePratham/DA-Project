@@ -436,6 +436,7 @@
           })
           .join('') +
         '<g id="world-connections" aria-hidden="true"></g>' +
+        '<path class="world-preview" d="" aria-hidden="true"></path>' +
         '<path class="world-selected" d="" aria-hidden="true"></path>';
       svg.dataset.built = '1';
     }
@@ -654,6 +655,7 @@
       if (!el) return;
       const c = countryByCode(el.dataset.code);
       if (!c) return;
+      previewCountry(c.code);
       showTip(
         event,
         `<b>${esc(c.name)}</b><br>${esc(STATUS_LABEL[c.status] || c.status)}` +
@@ -664,16 +666,23 @@
       if (target(event)) moveTip(event);
     });
     svg.addEventListener('mouseout', (event) => {
-      if (target(event)) hideTip();
+      if (target(event)) {
+        previewCountry(null);
+        hideTip();
+      }
     });
     svg.addEventListener('focusin', (event) => {
       const el = target(event);
       if (!el) return;
+      previewCountry(el.dataset.code);
       const b = el.getBoundingClientRect();
       showTip({ clientX: Math.max(0, Math.min(innerWidth - 30, b.x + b.width / 2)),
         clientY: Math.max(0, Math.min(innerHeight - 30, b.y + b.height / 2)) }, esc(countryName(el.dataset.code)));
     });
-    svg.addEventListener('focusout', hideTip);
+    svg.addEventListener('focusout', () => {
+      previewCountry(null);
+      hideTip();
+    });
 
     const symbols = $('#world-symbols');
     const activate = (el) => {
@@ -698,14 +707,19 @@
     const symbolTip = (event) => {
       const el = event.target.closest('.world-symbol');
       if (!el) return;
+      previewCountry(el.dataset.code);
       const b = el.getBoundingClientRect();
       showTip(event.type === 'focusin' ? { clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 } : event,
         esc(el.getAttribute('aria-label')));
     };
     symbols.addEventListener('mouseover', symbolTip);
     symbols.addEventListener('focusin', symbolTip);
-    symbols.addEventListener('mouseout', hideTip);
-    symbols.addEventListener('focusout', hideTip);
+    const clearSymbolPreview = () => {
+      previewCountry(null);
+      hideTip();
+    };
+    symbols.addEventListener('mouseout', clearSymbolPreview);
+    symbols.addEventListener('focusout', clearSymbolPreview);
   }
 
   function setMapViewport(zoom, x, y) {
@@ -723,6 +737,7 @@
     $('#world-zoom-out').disabled = mapView.zoom === 1;
     $('#world-stage').classList.toggle('is-zoomed', mapView.zoom > 1);
     closeMapInspector();
+    previewCountry(null);
     hideTip();
     updateMarkerVisibility();
   }
@@ -779,9 +794,16 @@
     $('#country-empty').hidden = false;
     $('#world-search').value = '';
     closeMapInspector();
+    previewCountry(null);
     hideTip();
     paintSelection();
     applyFilter();
+  }
+
+  function previewCountry(code) {
+    const svg = $('#world-map');
+    const country = code ? $(`.world-country[data-code="${code}"]`, svg) : null;
+    $('.world-preview', svg).setAttribute('d', country ? country.getAttribute('d') : '');
   }
 
   function paintSelection() {
